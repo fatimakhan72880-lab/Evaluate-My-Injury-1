@@ -4,7 +4,6 @@ import gsap from 'gsap';
 import { ScrollTrigger } from 'gsap/ScrollTrigger';
 import { SiteHeader } from './components/layout/SiteHeader';
 import { SiteFooter } from './components/layout/SiteFooter';
-import { MobileStickyBar } from './components/layout/MobileStickyBar';
 import { DisclosureModal } from './components/layout/DisclosureModal';
 import { CaseReviewModal } from './components/review/CaseReviewModal';
 import { SeoHead } from './components/seo/SeoHead';
@@ -104,7 +103,6 @@ function AppShell() {
         onOpenReview={handleOpenReview}
         onOpenDisclosure={(docId) => setDisclosureDoc(docId)}
       />
-      <MobileStickyBar onOpenReview={handleOpenReview} />
       <CookieConsentBanner />
 
       <CaseReviewModal

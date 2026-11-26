@@ -20,7 +20,7 @@ export function SiteFooter({ onOpenReview, onOpenDisclosure }: SiteFooterProps) 
   };
 
   return (
-    <footer className="bg-[#1D1B18] border-t border-[#D8CDBA]/20 text-[#F5EFE4] pb-18 md:pb-12">
+    <footer className="bg-[#1D1B18] border-t border-[#D8CDBA]/20 text-[#F5EFE4] pb-10 md:pb-12">
       <div className="max-w-[1440px] mx-auto px-4 sm:px-8 lg:px-12 pt-10 sm:pt-14 lg:pt-18">
         {/* Top Brand + Editorial Thesis */}
         <div className="grid grid-cols-1 lg:grid-cols-12 gap-8 lg:gap-14 pb-9 sm:pb-12 border-b border-[#F5EFE4]/15">

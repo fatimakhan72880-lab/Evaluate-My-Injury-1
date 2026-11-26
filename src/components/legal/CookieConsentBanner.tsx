@@ -61,7 +61,7 @@ export function CookieConsentBanner() {
     <div
       role="region"
       aria-label="Cookie and advertising preferences"
-      className="fixed bottom-16 md:bottom-5 left-4 right-4 sm:left-auto sm:right-6 sm:max-w-md z-45 bg-[#1D1B18] text-[#F5EFE4] border border-[#D8CDBA]/35 p-5 shadow-[0_24px_60px_-20px_rgba(29,27,24,0.55)]"
+      className="fixed bottom-4 md:bottom-5 left-4 right-4 sm:left-auto sm:right-6 sm:max-w-md z-45 bg-[#1D1B18] text-[#F5EFE4] border border-[#D8CDBA]/35 p-5 shadow-[0_24px_60px_-20px_rgba(29,27,24,0.55)]"
     >
       <p className="font-serif text-lg font-medium text-[#F5EFE4]">
         Privacy &amp; cookie preferences

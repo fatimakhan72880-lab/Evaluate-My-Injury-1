@@ -116,20 +116,6 @@ export function HomePrimarySections({ onOpenReview }: SectionActionProps) {
         <div className="relative z-10 w-full max-w-[1440px] mx-auto px-4 sm:px-8 lg:px-12">
           {/* Unboxed Editorial Reading & Interactive Role Column */}
           <div data-hero-stage className="mx-auto lg:mx-0 max-w-[540px] sm:max-w-[600px] md:max-w-[700px] lg:max-w-[590px] xl:max-w-[630px] will-change-transform">
-            <div data-hero-layer="eyebrow" className="mb-1.5 lg:mb-3.5 will-change-transform">
-              <div data-hero="eyebrow" className="flex items-center justify-center lg:justify-start gap-2 sm:gap-2.5">
-                <div data-animate="rule" className="w-7 sm:w-9 lg:w-10 h-[1.5px] bg-[#B08D57] origin-left shrink-0" />
-                <span
-                  data-hero-ambient="pulse"
-                  aria-hidden="true"
-                  className="w-1.5 h-1.5 rounded-full bg-[#B08D57] shrink-0"
-                />
-                <span className="text-[11px] sm:text-[12px] md:text-[12.5px] lg:text-[13px] font-medium text-[#4B463F]">
-                  For drivers, passengers &amp; pedestrians
-                </span>
-                <div data-animate="rule" aria-hidden="true" className="w-7 sm:w-9 lg:w-10 h-[1.5px] bg-[#B08D57] origin-right shrink-0" />
-              </div>
-            </div>
 
             <div data-hero-layer="headline" className="will-change-transform">
               <h1
@@ -226,13 +212,6 @@ export function HomePrimarySections({ onOpenReview }: SectionActionProps) {
 
                 <div data-hero-layer="links" className="mt-3 sm:mt-2.5 lg:mt-4 flex flex-wrap items-center gap-x-4 sm:gap-x-5 gap-y-1.5 text-[11.5px] sm:text-[12px] lg:text-[13.5px] max-w-[490px] sm:max-w-none lg:max-w-none mx-auto lg:mx-0 will-change-transform">
                   <Link
-                    to="/already-represented"
-                    className="inline-flex items-center gap-1 font-medium text-[#1D1B18] underline decoration-[#B08D57] underline-offset-4 hover:text-[#1E3530] transition-colors"
-                  >
-                    <span>{hero.alreadyHaveAttorney}</span>
-                    <ArrowUpRight className="w-3.5 h-3.5 text-[#B08D57]" />
-                  </Link>
-                  <Link
                     to="/how-it-works"
                     className="inline-flex items-center gap-1 text-[#4B463F] hover:text-[#1D1B18] transition-colors"
                   >
@@ -241,15 +220,6 @@ export function HomePrimarySections({ onOpenReview }: SectionActionProps) {
                   </Link>
                 </div>
               </div>
-            </div>
-
-            <div data-hero-layer="meta" className="will-change-transform">
-              <p
-                data-hero="meta"
-                className="mt-2 sm:mt-2 lg:mt-3.5 text-[10px] sm:text-[10.5px] lg:text-xs leading-snug sm:leading-relaxed text-[#4B463F] max-w-[490px] sm:max-w-none lg:max-w-[54ch] mx-auto lg:mx-0"
-              >
-                {hero.disclaimer}
-              </p>
             </div>
           </div>
         </div>
