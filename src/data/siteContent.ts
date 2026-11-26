@@ -15,9 +15,9 @@ export interface FaqItem {
   answer: string;
 }
 
-export const SITE_PHONE_DISPLAY = '(973) 920-7380';
-export const SITE_PHONE_HREF = 'tel:+19739207380';
-export const SITE_WHATSAPP_HREF = 'https://wa.me/19739207380';
+export const SITE_PHONE_DISPLAY = '+92 3412683864';
+export const SITE_PHONE_HREF = 'tel:+923412683864';
+export const SITE_WHATSAPP_HREF = 'https://wa.me/923412683864';
 export const SITE_EMAIL = 'info@evaluatemyinjury.com';
 export const SITE_EMAIL_HREF = 'mailto:info@evaluatemyinjury.com';
 
@@ -34,11 +34,11 @@ export const SHARED_NAV = {
   ] satisfies NavItem[],
   drawerButtons: {
     primary: 'Get a second opinion',
-    call: 'Call (973) 920-7380',
+    call: 'Call +92 3412683864',
   },
   mobileStickyBar: {
     primary: 'Get a second opinion',
-    call: 'Call (973) 920-7380',
+    call: 'Call +92 3412683864',
   },
 } as const;
 
@@ -53,7 +53,7 @@ export const SHARED_FOOTER = {
     { label: 'Case types', type: 'route' as const, path: '/case-types' },
     { label: 'Participating attorneys', type: 'route' as const, path: '/participating-attorneys' },
     { label: 'FAQ', type: 'route' as const, path: '/faq' },
-    { label: '(973) 920-7380', type: 'tel' as const, href: SITE_PHONE_HREF },
+    { label: '+92 3412683864', type: 'tel' as const, href: SITE_PHONE_HREF },
     { label: 'info@evaluatemyinjury.com', type: 'mailto' as const, href: SITE_EMAIL_HREF },
     { label: 'Contact', type: 'route' as const, path: '/contact' },
     { label: 'Privacy policy', type: 'disclosure' as const, docId: 'privacy' as const },
@@ -72,7 +72,7 @@ export const SHARED_FOOTER = {
 export const CLOSING_CTA_DEFAULT = {
   headline: 'If you have questions about your case, it’s reasonable to ask them.',
   primaryButton: 'Get a second opinion',
-  phoneButton: '(973) 920-7380',
+  phoneButton: '+92 3412683864',
   disclaimer:
     'There is no cost to submit a case for review. Submitting information does not create an attorney-client relationship with us or with any attorney.',
 } as const;
@@ -80,7 +80,7 @@ export const CLOSING_CTA_DEFAULT = {
 export const CLOSING_CTA_FAQ = {
   headline: 'If you have questions about your case, it’s reasonable to ask them.',
   primaryButton: 'Get a second opinion',
-  phoneButton: '(973) 920-7380',
+  phoneButton: '+92 3412683864',
   disclaimer:
     'There is no cost to submit a case for review. Submitting information does not create an attorney-client relationship with us or with any attorney.',
 } as const;
@@ -800,7 +800,7 @@ export const CONTACT_PAGE_CONTENT = {
   heading: 'Contact',
   subheading: 'The fastest way to start is the case review. If you’d rather talk first, we’re here.',
   ways: [
-    { label: 'Call', value: '(973) 920-7380', href: SITE_PHONE_HREF },
+    { label: 'Call', value: '+92 3412683864', href: SITE_PHONE_HREF },
     { label: 'Email', value: 'info@evaluatemyinjury.com', href: SITE_EMAIL_HREF },
     { label: 'Hours', value: 'Monday to Friday, 8am to 7pm Central. Saturday, 9am to 2pm.' },
   ],

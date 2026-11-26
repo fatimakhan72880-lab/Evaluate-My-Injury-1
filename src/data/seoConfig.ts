@@ -146,7 +146,7 @@ export const ROUTE_SEO_MAP: Record<string, RouteSeoConfig> = {
     path: '/contact',
     title: 'Contact Evaluate My Injury | NJ & NY Case Review Support',
     description:
-      'Call (973) 920-7380 or email Evaluate My Injury for questions about starting a free auto accident case review in New Jersey or New York.',
+      'Call +92 3412683864 or email Evaluate My Injury for questions about starting a free auto accident case review in New Jersey or New York.',
     primaryKeyword: 'contact Evaluate My Injury',
     secondaryKeywords: [
       'auto accident review phone number',
@@ -240,7 +240,7 @@ export function buildStructuredDataGraph(pathname: string, origin: string): Reco
       ],
       contactPoint: {
         '@type': 'ContactPoint',
-        telephone: '+1-973-920-7380',
+        telephone: '+92-3412683864',
         contactType: 'customer support',
         email: SITE_EMAIL,
         availableLanguage: ['English', 'Spanish'],

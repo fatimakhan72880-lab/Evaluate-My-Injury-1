@@ -2,7 +2,7 @@ import { useEffect, useRef, useState } from 'react';
 import { Link, NavLink, useLocation } from 'react-router-dom';
 import { ArrowRight, ArrowUpRight, Menu, X } from 'lucide-react';
 import gsap from 'gsap';
-import { SHARED_NAV, SITE_PHONE_HREF, SITE_WHATSAPP_HREF } from '../../data/siteContent';
+import { SHARED_NAV, SITE_PHONE_DISPLAY, SITE_PHONE_HREF, SITE_WHATSAPP_HREF } from '../../data/siteContent';
 import { BrandMark } from '../ui/BrandMark';
 import { WhatsAppIcon } from '../ui/WhatsAppIcon';
 import { ReadingProgressBar } from './ReadingProgressBar';
@@ -152,7 +152,7 @@ export function SiteHeader({ onOpenReview, onOpenDisclosure }: SiteHeaderProps) 
               target="_blank"
               rel="noopener noreferrer"
               aria-label="Message us on WhatsApp"
-              title="WhatsApp (973) 920-7380"
+              title={`WhatsApp ${SITE_PHONE_DISPLAY}`}
               className="inline-flex items-center justify-center p-0.5 hover:scale-105 transition-transform"
             >
               <WhatsAppIcon className="w-6 h-6 min-[375px]:w-[26px] min-[375px]:h-[26px]" />
