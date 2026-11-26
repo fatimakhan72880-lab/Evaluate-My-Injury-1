@@ -30,9 +30,11 @@ const HERO_BG_POSTER_URL =
   'https://res.cloudinary.com/adxfiach/video/upload/so_0,q_auto:best/Refining_animated_vehicle_collis__fbfc24b2.jpg';
 
 const HERO_MOBILE_BG_VIDEO_URL =
-  'https://res.cloudinary.com/adxfiach/video/upload/justice_scale_animation.mp4';
+  'https://res.cloudinary.com/adxfiach/video/upload/v1795721188/Car_collision_forming_justice_scale_2aea1619_1.webm';
+const HERO_MOBILE_BG_MP4_URL =
+  'https://res.cloudinary.com/adxfiach/video/upload/f_mp4,vc_h264/v1795721188/Car_collision_forming_justice_scale_2aea1619_1.mp4';
 const HERO_MOBILE_BG_POSTER_URL =
-  'https://res.cloudinary.com/adxfiach/video/upload/so_0,q_auto:best/justice_scale_animation.jpg';
+  'https://res.cloudinary.com/adxfiach/video/upload/so_0,q_auto:best/v1795721188/Car_collision_forming_justice_scale_2aea1619_1.jpg';
 
 export function HomePrimarySections({ onOpenReview }: SectionActionProps) {
   const { hero, whySecondOpinion, trustStrip, keyFacts, networkRecoveries } = HOME_CONTENT;
@@ -76,7 +78,7 @@ export function HomePrimarySections({ onOpenReview }: SectionActionProps) {
       {/* Hero Section */}
       <section
         data-hero="section"
-        className="relative bg-[#EEE7D5] lg:bg-[#EAE4D3] pt-[64px] pb-5 sm:pt-20 sm:pb-7 lg:pt-[74px] lg:pb-10 min-h-[100svh] lg:max-h-[760px] border-b border-[#D8CDBA] overflow-hidden flex items-stretch lg:items-center"
+        className="relative bg-[#F5EFE4] lg:bg-[#EAE4D3] pt-[58px] pb-4 sm:pt-18 sm:pb-6 lg:pt-[74px] lg:pb-10 min-h-[100svh] lg:max-h-[760px] border-b border-[#D8CDBA] overflow-hidden flex items-stretch lg:items-center"
       >
         {/* Background Video Layer */}
         <div
@@ -95,7 +97,8 @@ export function HomePrimarySections({ onOpenReview }: SectionActionProps) {
             poster={HERO_MOBILE_BG_POSTER_URL}
             className="lg:hidden absolute inset-0 w-full h-full object-cover object-center will-change-transform"
           >
-            <source src={HERO_MOBILE_BG_VIDEO_URL} type="video/mp4" />
+            <source src={HERO_MOBILE_BG_VIDEO_URL} type="video/webm" />
+            <source src={HERO_MOBILE_BG_MP4_URL} type="video/mp4" />
           </video>
 
           <video
@@ -113,6 +116,16 @@ export function HomePrimarySections({ onOpenReview }: SectionActionProps) {
           </video>
         </div>
 
+        {/* Mobile Top & Bottom Ivory Backdrops for Content Readability */}
+        <div
+          aria-hidden="true"
+          className="lg:hidden pointer-events-none absolute inset-x-0 top-0 h-[25%] min-h-[202px] max-h-[218px] z-[1] bg-[linear-gradient(to_bottom,#F5EFE4_0%,#F5EFE4_88%,rgba(245,239,228,0.9)_95%,transparent_100%)]"
+        />
+        <div
+          aria-hidden="true"
+          className="lg:hidden pointer-events-none absolute inset-x-0 bottom-0 h-[24%] min-h-[190px] max-h-[210px] z-[1] bg-[linear-gradient(to_top,#F5EFE4_0%,#F5EFE4_88%,rgba(245,239,228,0.9)_95%,transparent_100%)]"
+        />
+
         <div className="relative z-10 w-full max-w-[1440px] mx-auto px-4 sm:px-8 lg:px-12 flex flex-col lg:block">
           {/* Unboxed Editorial Reading & Interactive Role Column */}
           <div data-hero-stage className="mx-auto lg:mx-0 w-full max-w-[540px] sm:max-w-[600px] md:max-w-[700px] lg:max-w-[590px] xl:max-w-[630px] flex-1 flex flex-col lg:block will-change-transform">
@@ -120,7 +133,7 @@ export function HomePrimarySections({ onOpenReview }: SectionActionProps) {
             <div data-hero-layer="headline" className="will-change-transform">
               <h1
                 data-hero="headline"
-                className="font-serif text-center lg:text-left text-[1.95rem] sm:text-[2.45rem] md:text-[2.8rem] lg:text-[3.6rem] xl:text-[4.15rem] font-medium leading-[1.02] sm:leading-[1.0] tracking-[-0.025em] text-[#1D1B18]"
+                className="font-serif text-center lg:text-left text-[1.85rem] sm:text-[2.35rem] md:text-[2.75rem] lg:text-[3.6rem] xl:text-[4.15rem] font-medium leading-[1.02] sm:leading-[1.0] tracking-[-0.025em] text-[#1D1B18]"
               >
                 Your case deserves{' '}
                 <em className="block italic font-normal text-[#1E3530]">another look.</em>
@@ -130,23 +143,23 @@ export function HomePrimarySections({ onOpenReview }: SectionActionProps) {
             <div data-hero-layer="lead" className="will-change-transform">
               <p
                 data-hero="lead"
-                className="mt-2 lg:mt-4 mx-auto lg:mx-0 text-center lg:text-left text-[13.5px] sm:text-[14.5px] md:text-[15.5px] lg:text-[17px] leading-[1.42] sm:leading-[1.44] lg:leading-[1.55] text-[#1D1B18]/85 max-w-[48ch] sm:max-w-[44ch] md:max-w-[46ch] lg:max-w-[48ch]"
+                className="mt-1.5 lg:mt-4 mx-auto lg:mx-0 text-center lg:text-left text-[13px] sm:text-[14.5px] md:text-[15.5px] lg:text-[17px] leading-[1.38] sm:leading-[1.44] lg:leading-[1.55] text-[#1D1B18]/90 lg:text-[#1D1B18]/85 max-w-none sm:max-w-[46ch] md:max-w-[46ch] lg:max-w-[48ch]"
               >
                 {hero.body}
               </p>
             </div>
 
-            <div data-hero-layer="actions" className="mt-auto pt-4 lg:mt-0 lg:pt-0 will-change-transform">
-              <div data-hero="actions" className="pt-3 sm:pt-3 lg:mt-5 lg:pt-4 border-t border-[#D8CDBA]">
-                <div data-hero-layer="prompt" className="mb-2.5 sm:mb-2 lg:mb-3 max-w-[490px] sm:max-w-none lg:max-w-[490px] xl:max-w-[520px] mx-auto lg:mx-0 will-change-transform">
-                  <p className="font-serif text-[1.25rem] sm:text-[1.3rem] md:text-[1.35rem] lg:text-[1.35rem] leading-snug italic text-[#1D1B18]">
+            <div data-hero-layer="actions" className="mt-auto pt-3 lg:mt-0 lg:pt-0 will-change-transform">
+              <div data-hero="actions" className="pt-2.5 sm:pt-3 lg:mt-5 lg:pt-4 border-t border-[#D8CDBA]">
+                <div data-hero-layer="prompt" className="mb-2 sm:mb-2 lg:mb-3 max-w-[490px] sm:max-w-none lg:max-w-[490px] xl:max-w-[520px] mx-auto lg:mx-0 will-change-transform">
+                  <p className="font-serif text-[1.18rem] sm:text-[1.28rem] md:text-[1.35rem] lg:text-[1.35rem] leading-snug italic text-[#1D1B18]">
                     {hero.prompt}
                   </p>
                 </div>
 
                 {/* Balanced 3-Column Interactive Role Tiles */}
                 <div
-                  className="grid grid-cols-3 gap-2.5 sm:gap-3 lg:gap-3 max-w-[490px] sm:max-w-none lg:max-w-[490px] xl:max-w-[520px] mx-auto lg:mx-0"
+                  className="grid grid-cols-3 gap-2 sm:gap-3 lg:gap-3 max-w-[490px] sm:max-w-none lg:max-w-[490px] xl:max-w-[520px] mx-auto lg:mx-0"
                   onMouseLeave={() => setIsRoleHovered(false)}
                 >
                   {hero.roles.map((role, index) => {
@@ -167,7 +180,7 @@ export function HomePrimarySections({ onOpenReview }: SectionActionProps) {
                             }}
                             onBlur={() => setIsRoleHovered(false)}
                             onClick={() => onOpenReview(role)}
-                            className={`relative overflow-hidden w-full h-full group px-2.5 py-3 sm:px-3.5 sm:py-3.5 md:px-4 md:py-3.5 lg:p-4 border text-left transition-all duration-300 ease-[cubic-bezier(0.16,1,0.3,1)] cursor-pointer flex flex-col justify-between gap-2.5 sm:gap-2.5 lg:gap-3 ${
+                            className={`relative overflow-hidden w-full h-full group px-2.5 py-2.5 sm:px-3.5 sm:py-3 md:px-4 md:py-3.5 lg:p-4 border text-left transition-all duration-300 ease-[cubic-bezier(0.16,1,0.3,1)] cursor-pointer flex flex-col justify-between gap-2 sm:gap-2.5 lg:gap-3 ${
                               isHighlighted
                                 ? 'bg-[#F5EFE4] border-[#B08D57] -translate-y-1 shadow-[0_16px_30px_-16px_rgba(30,53,48,0.28)]'
                                 : 'bg-[#FBF8F2]/94 border-[#D8CDBA] hover:border-[#1D1B18] hover:bg-[#F5EFE4] hover:-translate-y-1 shadow-[0_10px_24px_-16px_rgba(29,27,24,0.2)]'
@@ -181,25 +194,25 @@ export function HomePrimarySections({ onOpenReview }: SectionActionProps) {
                           />
                           <div className="flex items-center justify-between w-full">
                             <span
-                              className={`inline-flex items-center justify-center w-6 h-6 sm:w-6.5 sm:h-6.5 md:w-7 md:h-7 lg:w-7 lg:h-7 border transition-colors duration-300 ${
+                              className={`inline-flex items-center justify-center w-5.5 h-5.5 sm:w-6.5 sm:h-6.5 md:w-7 md:h-7 lg:w-7 lg:h-7 border transition-colors duration-300 ${
                                 isHighlighted
                                   ? 'border-[#B08D57] bg-[#1E3530] text-[#F5EFE4]'
                                   : 'border-[#D8CDBA] bg-[#F5EFE4] text-[#1E3530] group-hover:border-[#B08D57]'
                               }`}
                             >
-                              <RoleIcon className="w-3.5 h-3.5 sm:w-3.5 sm:h-3.5 lg:w-4 lg:h-4" />
+                              <RoleIcon className="w-3 h-3 sm:w-3.5 sm:h-3.5 lg:w-4 lg:h-4" />
                             </span>
                             <ArrowUpRight
-                              className={`w-3.5 h-3.5 sm:w-3.5 sm:h-3.5 lg:w-3.5 lg:h-3.5 text-[#B08D57] transition-transform duration-300 ${
+                              className={`w-3 h-3 sm:w-3.5 sm:h-3.5 lg:w-3.5 lg:h-3.5 text-[#B08D57] transition-transform duration-300 ${
                                 isHighlighted ? 'translate-x-0.5 -translate-y-0.5' : 'group-hover:translate-x-0.5 group-hover:-translate-y-0.5'
                               }`}
                             />
                           </div>
                           <div className="flex flex-col leading-tight lg:block lg:leading-normal">
-                            <span className="block text-[10px] sm:text-[10.5px] md:text-[11px] lg:text-[10.5px] leading-none font-medium text-[#B08D57] tabular-nums mb-0.5 lg:mb-0">
+                            <span className="block text-[9.5px] sm:text-[10.5px] md:text-[11px] lg:text-[10.5px] leading-none font-medium text-[#B08D57] tabular-nums mb-0.5 lg:mb-0">
                               0{index + 1}
                             </span>
-                            <span className="block font-serif text-[14px] sm:text-[15.5px] md:text-[16.5px] lg:text-[1.2rem] font-medium text-[#1D1B18] leading-tight">
+                            <span className="block font-serif text-[13.5px] sm:text-[15.5px] md:text-[16.5px] lg:text-[1.2rem] font-medium text-[#1D1B18] leading-tight">
                               {role}
                             </span>
                           </div>
@@ -210,13 +223,13 @@ export function HomePrimarySections({ onOpenReview }: SectionActionProps) {
                   })}
                 </div>
 
-                <div data-hero-layer="links" className="mt-4 sm:mt-3.5 lg:mt-4 flex flex-wrap items-center gap-x-4 sm:gap-x-5 gap-y-1.5 text-[14.5px] sm:text-[15px] md:text-[15.5px] lg:text-[13.5px] font-medium lg:font-normal max-w-[490px] sm:max-w-none lg:max-w-none mx-auto lg:mx-0 will-change-transform">
+                <div data-hero-layer="links" className="mt-3 sm:mt-3.5 lg:mt-4 flex flex-wrap items-center gap-x-4 sm:gap-x-5 gap-y-1.5 text-[13.5px] sm:text-[15px] md:text-[15.5px] lg:text-[13.5px] font-medium lg:font-normal max-w-[490px] sm:max-w-none lg:max-w-none mx-auto lg:mx-0 will-change-transform">
                   <Link
                     to="/how-it-works"
                     className="inline-flex items-center gap-1.5 text-[#4B463F] hover:text-[#1D1B18] transition-colors"
                   >
                     <span>How it works</span>
-                    <ArrowRight className="w-4 h-4 lg:w-3.5 lg:h-3.5" />
+                    <ArrowRight className="w-3.5 h-3.5 sm:w-4 sm:h-4 lg:w-3.5 lg:h-3.5" />
                   </Link>
                 </div>
               </div>
