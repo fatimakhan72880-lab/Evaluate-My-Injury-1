@@ -76,7 +76,7 @@ export function HomePrimarySections({ onOpenReview }: SectionActionProps) {
       {/* Hero Section */}
       <section
         data-hero="section"
-        className="relative bg-[#EEE7D5] lg:bg-[#EAE4D3] pt-[62px] pb-6 sm:pt-20 sm:pb-8 lg:pt-[74px] lg:pb-10 min-h-[88svh] sm:min-h-[90svh] lg:min-h-[100svh] lg:max-h-[760px] border-b border-[#D8CDBA] overflow-hidden flex items-start lg:items-center"
+        className="relative bg-[#EEE7D5] lg:bg-[#EAE4D3] pt-[64px] pb-5 sm:pt-20 sm:pb-7 lg:pt-[74px] lg:pb-10 min-h-[100svh] lg:max-h-[760px] border-b border-[#D8CDBA] overflow-hidden flex items-stretch lg:items-center"
       >
         {/* Background Video Layer */}
         <div
@@ -93,7 +93,7 @@ export function HomePrimarySections({ onOpenReview }: SectionActionProps) {
             playsInline
             preload="auto"
             poster={HERO_MOBILE_BG_POSTER_URL}
-            className="lg:hidden absolute inset-x-0 top-1/2 -translate-y-1/2 w-full aspect-[9/16] object-contain sm:inset-0 sm:translate-y-0 sm:h-full sm:aspect-auto sm:object-cover sm:object-[center_38%] md:object-[center_36%] will-change-transform"
+            className="lg:hidden absolute inset-0 w-full h-full object-cover object-center will-change-transform"
           >
             <source src={HERO_MOBILE_BG_VIDEO_URL} type="video/mp4" />
           </video>
@@ -113,9 +113,9 @@ export function HomePrimarySections({ onOpenReview }: SectionActionProps) {
           </video>
         </div>
 
-        <div className="relative z-10 w-full max-w-[1440px] mx-auto px-4 sm:px-8 lg:px-12">
+        <div className="relative z-10 w-full max-w-[1440px] mx-auto px-4 sm:px-8 lg:px-12 flex flex-col lg:block">
           {/* Unboxed Editorial Reading & Interactive Role Column */}
-          <div data-hero-stage className="mx-auto lg:mx-0 max-w-[540px] sm:max-w-[600px] md:max-w-[700px] lg:max-w-[590px] xl:max-w-[630px] will-change-transform">
+          <div data-hero-stage className="mx-auto lg:mx-0 w-full max-w-[540px] sm:max-w-[600px] md:max-w-[700px] lg:max-w-[590px] xl:max-w-[630px] flex-1 flex flex-col lg:block will-change-transform">
 
             <div data-hero-layer="headline" className="will-change-transform">
               <h1
@@ -136,8 +136,8 @@ export function HomePrimarySections({ onOpenReview }: SectionActionProps) {
               </p>
             </div>
 
-            <div data-hero-layer="actions" className="will-change-transform">
-              <div data-hero="actions" className="mt-[350px] sm:mt-[500px] md:mt-[555px] pt-2.5 sm:pt-2.5 lg:mt-5 lg:pt-4 border-t border-[#D8CDBA]">
+            <div data-hero-layer="actions" className="mt-auto pt-4 lg:mt-0 lg:pt-0 will-change-transform">
+              <div data-hero="actions" className="pt-3 sm:pt-3 lg:mt-5 lg:pt-4 border-t border-[#D8CDBA]">
                 <div data-hero-layer="prompt" className="mb-2.5 sm:mb-2 lg:mb-3 max-w-[490px] sm:max-w-none lg:max-w-[490px] xl:max-w-[520px] mx-auto lg:mx-0 will-change-transform">
                   <p className="font-serif text-[1.25rem] sm:text-[1.3rem] md:text-[1.35rem] lg:text-[1.35rem] leading-snug italic text-[#1D1B18]">
                     {hero.prompt}
