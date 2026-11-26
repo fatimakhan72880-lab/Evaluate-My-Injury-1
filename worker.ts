@@ -48,7 +48,15 @@ const ROLE_NORMALIZE: Record<string, string> = {
   passenger: 'Passenger',
   pedestrian: 'Pedestrian',
 };
-const ALLOWED_STATES = new Set(['New Jersey', 'New York', 'Other']);
+const ALLOWED_STATES = new Set([
+  'New Jersey',
+  'New York',
+  'Pennsylvania',
+  'Connecticut',
+  'Maryland',
+  'Virginia',
+  'Other',
+]);
 const ALLOWED_LANGUAGES = new Set(['English', 'Español', 'Other']);
 const ALLOWED_DOC_TYPES = new Set([
   'police',
