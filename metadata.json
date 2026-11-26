@@ -1,0 +1,8 @@
+{
+  "name": "Remix Remix  Evaluate My Injury",
+  "description": "A free, no-obligation way for people with questions about an auto accident case to reach independent participating attorneys across New Jersey and New York.",
+  "requestFramePermissions": [],
+  "majorCapabilities": [
+    "MAJOR_CAPABILITY_SERVER_SIDE_GEMINI_API"
+  ]
+}

@@ -1,0 +1,2187 @@
+<!DOCTYPE html>
+<html lang="en" data-theme="light">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<title>Evaluate My Injury — A second look at your auto accident case</title>
+<meta name="description" content="Questions about your auto accident case? Share what happened, free and in about a minute, and an independent participating attorney in your area can review it. Attorney advertising.">
+<meta name="theme-color" content="#F5EFE4">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Hanken+Grotesk:wght@400;500;600&family=Newsreader:ital,opsz,wght@0,6..72,300;0,6..72,400;0,6..72,500;1,6..72,300;1,6..72,400&display=swap" rel="stylesheet">
+<!--
+  ARCHITECTURE NOTE FOR THE PRODUCTION DEVELOPER
+  This single-file prototype is organised to port 1:1 into Next.js + TypeScript + Tailwind:
+    CONFIG / COMPLIANCE  -> /config/site.ts, /config/compliance.ts (all legal copy lives here)
+    OPTIONS / STEPS      -> /lib/intake/schema.ts (+ zod validation)
+    Attribution          -> /lib/attribution.ts (UTM + Meta ids, first-touch)
+    Analytics            -> /lib/analytics.ts (Pixel + CAPI with shared event_id)
+    Integrations (MOCK)  -> /lib/integrations/*  (CRM, secure uploads)
+    Views                -> /app/(public)/*, /app/review/*, /app/admin/* (auth-gated)
+  Everything marked MOCK stores data in this browser only. Nothing is sent anywhere.
+-->
+<style>
+:root{
+  --bg:#F5EFE4; --bg-alt:#ECE4D5; --surface:#FBF8F2; --ink:#1D1B18; --ink-2:#4B463F; --ink-3:#7A7267;
+  --line:#D8CDBA; --line-soft:#E6DDCD; --gold:#B08D57; --gold-ink:#83663A; --forest:#1E3530; --forest-2:#294740;
+  --on-forest:#EFE8DA; --on-forest-2:#B7C0B3; --error:#8C3A33; --ok:#3D5E4B;
+  --serif:'Newsreader','Iowan Old Style','Palatino Linotype',Georgia,serif;
+  --sans:'Hanken Grotesk',-apple-system,BlinkMacSystemFont,'Segoe UI',Roboto,sans-serif;
+  --wrap:1240px; --gutter:clamp(20px,5vw,56px); --ease:cubic-bezier(.2,.7,.1,1);
+  box-sizing:border-box; padding-top:env(safe-area-inset-top,0px); padding-bottom:env(safe-area-inset-bottom,0px);
+  color-scheme:light;
+}
+@media (prefers-color-scheme:dark){
+  :root:not([data-theme="light"]){
+    --bg:#15130F; --bg-alt:#1C1914; --surface:#211D17; --ink:#EEE7D9; --ink-2:#C9C0B1; --ink-3:#978E80;
+    --line:#3A342B; --line-soft:#2B2720; --gold:#C8A46A; --gold-ink:#D6B780; --forest:#14241F; --forest-2:#1E352F;
+    --on-forest:#EEE7D9; --on-forest-2:#A9B3A6; --error:#D98B80; --ok:#8DB39A; color-scheme:dark;
+  }
+}
+:root[data-theme="dark"]{
+  --bg:#15130F; --bg-alt:#1C1914; --surface:#211D17; --ink:#EEE7D9; --ink-2:#C9C0B1; --ink-3:#978E80;
+  --line:#3A342B; --line-soft:#2B2720; --gold:#C8A46A; --gold-ink:#D6B780; --forest:#14241F; --forest-2:#1E352F;
+  --on-forest:#EEE7D9; --on-forest-2:#A9B3A6; --error:#D98B80; --ok:#8DB39A; color-scheme:dark;
+}
+*,*::before,*::after{box-sizing:inherit}
+html{scroll-padding-top:calc(env(safe-area-inset-top,0px) + 80px); -webkit-text-size-adjust:100%; background:var(--bg)}
+body{margin:0; background:var(--bg); color:var(--ink); font-family:var(--sans); font-size:1.0625rem; line-height:1.6; -webkit-font-smoothing:antialiased; text-rendering:optimizeLegibility; overflow-x:hidden}
+body::before{content:""; position:fixed; inset:0; pointer-events:none; z-index:100; opacity:.045; mix-blend-mode:multiply;
+  background-image:url("data:image/svg+xml;utf8,<svg xmlns='http://www.w3.org/2000/svg' width='160' height='160'><filter id='n'><feTurbulence type='fractalNoise' baseFrequency='.85' numOctaves='2' stitchTiles='stitch'/></filter><rect width='100%' height='100%' filter='url(%23n)'/></svg>")}
+img,svg{max-width:100%; display:block}
+a{color:inherit}
+button{font:inherit; color:inherit}
+:focus-visible{outline:2px solid var(--gold); outline-offset:3px}
+.wrap{max-width:var(--wrap); margin:0 auto; padding:0 var(--gutter)}
+.sr{position:absolute!important; width:1px; height:1px; overflow:hidden; clip:rect(0 0 0 0); white-space:nowrap}
+
+/* Type */
+.display,h1,h2,h3{font-family:var(--serif); font-weight:400; letter-spacing:-.018em; margin:0; font-optical-sizing:auto}
+h1{font-size:clamp(3rem,9.2vw,6.6rem); line-height:.98; letter-spacing:-.03em; font-weight:300}
+h2{font-size:clamp(2.1rem,5.2vw,3.75rem); line-height:1.04; font-weight:300}
+h3{font-size:clamp(1.4rem,2.4vw,1.75rem); line-height:1.2}
+p{margin:0 0 1em}
+.lede{font-size:clamp(1.125rem,1.7vw,1.3rem); line-height:1.55; color:var(--ink-2); max-width:36em}
+.small{font-size:.875rem; line-height:1.5; color:var(--ink-3)}
+.serif-italic{font-family:var(--serif); font-style:italic; font-weight:300}
+.kicker{font-family:var(--serif); font-style:italic; font-size:1.15rem; color:var(--gold-ink); margin:0 0 1.25rem}
+
+/* Buttons */
+.btn{display:inline-flex; align-items:center; justify-content:center; gap:.6em; min-height:56px; padding:0 1.75rem; border-radius:2px; border:1px solid transparent; text-decoration:none; font-weight:500; font-size:1rem; letter-spacing:.01em; cursor:pointer; transition:background .3s var(--ease), color .3s var(--ease), border-color .3s var(--ease), transform .3s var(--ease)}
+.btn-primary{background:var(--ink); color:var(--bg)}
+.btn-primary:hover{background:var(--forest); color:var(--on-forest)}
+.btn-ghost{border-color:var(--line); background:transparent; color:var(--ink)}
+.btn-ghost:hover{border-color:var(--ink)}
+.btn-light{background:var(--on-forest); color:var(--forest)}
+.btn-light:hover{background:var(--gold); color:#1D1B18}
+.btn[disabled]{opacity:.45; cursor:not-allowed}
+.link{color:var(--ink); text-decoration:underline; text-decoration-color:var(--gold); text-underline-offset:.28em; text-decoration-thickness:1px; transition:text-decoration-color .3s}
+.link:hover{text-decoration-color:var(--ink)}
+
+/* Header */
+.site-header{position:sticky; top:env(safe-area-inset-top,0px); z-index:40; background:transparent; transition:background .4s var(--ease), border-color .4s; border-bottom:1px solid transparent}
+.site-header.scrolled{background:color-mix(in srgb,var(--bg) 88%,transparent); -webkit-backdrop-filter:blur(14px); backdrop-filter:blur(14px); border-bottom-color:var(--line-soft)}
+.nav{display:flex; align-items:center; justify-content:space-between; height:72px; gap:24px}
+.brand{display:flex; align-items:baseline; gap:.5rem; text-decoration:none; font-family:var(--serif); font-size:1.45rem; letter-spacing:-.01em; white-space:nowrap}
+.brand-mark{width:22px; height:22px; align-self:center}
+.brand small{font-family:var(--sans); font-size:.78rem; color:var(--ink-3); letter-spacing:.02em}
+.nav-links{display:none; gap:34px; list-style:none; margin:0; padding:0}
+.nav-links a{text-decoration:none; font-size:.95rem; color:var(--ink-2); position:relative; padding:6px 0}
+.nav-links a::after{content:""; position:absolute; left:0; right:0; bottom:0; height:1px; background:var(--gold); transform:scaleX(0); transform-origin:left; transition:transform .45s var(--ease)}
+.nav-links a:hover::after,.nav-links a[aria-current="page"]::after{transform:scaleX(1)}
+.nav-right{display:flex; align-items:center; gap:14px}
+.nav-phone{display:none; text-decoration:none; font-size:.95rem; color:var(--ink-2)}
+.nav-cta{min-height:44px; padding:0 1.2rem; font-size:.92rem}
+.menu-btn{width:44px; height:44px; display:grid; place-items:center; background:none; border:1px solid var(--line); border-radius:2px; cursor:pointer}
+.menu-btn span{display:block; width:18px; height:1px; background:var(--ink); box-shadow:0 5px 0 var(--ink)}
+.mobile-menu{position:fixed; inset:0; z-index:60; background:var(--bg); padding:calc(env(safe-area-inset-top,0px) + 20px) var(--gutter) calc(env(safe-area-inset-bottom,0px) + 24px); display:flex; flex-direction:column; transform:translateY(-8px); opacity:0; pointer-events:none; transition:opacity .35s var(--ease), transform .35s var(--ease)}
+.mobile-menu.open{opacity:1; transform:none; pointer-events:auto}
+.mobile-menu nav{margin-top:48px; display:flex; flex-direction:column}
+.mobile-menu nav a{font-family:var(--serif); font-size:2.1rem; font-weight:300; text-decoration:none; padding:10px 0; border-bottom:1px solid var(--line-soft)}
+.mobile-menu .mm-foot{margin-top:auto; display:grid; gap:12px}
+@media (min-width:960px){ .nav-links{display:flex} .nav-phone{display:inline} .menu-btn{display:none} }
+@media (max-width:959px){ .nav-cta{display:none} }
+
+/* Hero */
+.hero{padding:clamp(24px,5vw,56px) 0 clamp(64px,9vw,120px)}
+.hero-grid{display:grid; gap:36px; align-items:end}
+.hero h1{max-width:9.2em}
+.hero .lede{margin-top:clamp(20px,3vw,34px)}
+.hero-ctas{display:flex; flex-wrap:wrap; gap:12px 14px; margin-top:30px}
+.hero-ctas .btn{flex:1 1 220px}
+.hero-note{margin-top:20px; max-width:34em}
+.hero-visual{position:relative; aspect-ratio:4/5; overflow:hidden; background:#101815}
+.hero-visual svg{width:100%; height:100%}
+.hero-visual::after{content:""; position:absolute; inset:14px; border:1px solid rgba(214,183,128,.28); pointer-events:none}
+.hero-caption{position:absolute; left:28px; right:28px; bottom:26px; color:#E9E0CF; font-family:var(--serif); font-style:italic; font-size:1.05rem; font-weight:300; max-width:17em; line-height:1.35}
+@media (max-width:959px){ .hero-visual{aspect-ratio:5/4; margin:0 calc(var(--gutter) * -1)} .hero-visual::after{inset:10px} }
+@media (min-width:960px){
+  .hero{padding-top:40px}
+  .hero-grid{grid-template-columns:minmax(0,7fr) minmax(0,5fr); gap:64px; align-items:center}
+  .hero-ctas .btn{flex:0 0 auto}
+  .hero-visual{aspect-ratio:auto; height:min(78vh,760px); margin-right:calc((100vw - min(100vw,var(--wrap))) / -2 - var(--gutter))}
+}
+.trail{stroke-dasharray:1400; stroke-dashoffset:1400; animation:draw 3.2s var(--ease) forwards}
+.trail.d1{animation-delay:.25s}.trail.d2{animation-delay:.5s}.trail.d3{animation-delay:.8s}.trail.d4{animation-delay:1.1s}
+.hero-rise{opacity:0; transform:translateY(14px); animation:rise 1s var(--ease) forwards}
+.hero-rise.r2{animation-delay:.12s}.hero-rise.r3{animation-delay:.24s}.hero-rise.r4{animation-delay:.36s}
+@keyframes draw{to{stroke-dashoffset:0}}
+@keyframes rise{to{opacity:1; transform:none}}
+
+/* Sections */
+.section{padding:clamp(80px,12vw,168px) 0}
+.section.alt{background:var(--bg-alt)}
+.section-head{display:grid; gap:24px; margin-bottom:clamp(44px,6vw,80px)}
+@media (min-width:960px){ .section-head{grid-template-columns:minmax(0,6fr) minmax(0,5fr); gap:64px; align-items:end} }
+.rule{height:1px; background:var(--line); border:0; margin:0}
+
+.statement{font-family:var(--serif); font-weight:300; font-size:clamp(1.9rem,4.4vw,3.3rem); line-height:1.14; letter-spacing:-.018em; max-width:20em}
+.three{display:grid; gap:40px; margin-top:clamp(56px,7vw,96px)}
+.three h3{margin-bottom:.6rem}
+.three p{color:var(--ink-2); max-width:30em}
+.three > div{border-top:1px solid var(--line); padding-top:24px}
+@media (min-width:860px){ .three{grid-template-columns:repeat(3,1fr); gap:48px} }
+
+/* Represented band */
+.band{background:var(--forest); color:var(--on-forest); position:relative; overflow:hidden}
+.band .lede{color:var(--on-forest-2)}
+.band .kicker{color:var(--gold)}
+.band-grid{display:grid; gap:48px}
+@media (min-width:960px){ .band-grid{grid-template-columns:minmax(0,5fr) minmax(0,6fr); gap:88px} }
+.concerns{list-style:none; margin:0; padding:0; display:grid}
+.concerns li{font-family:var(--serif); font-size:clamp(1.25rem,2.1vw,1.6rem); font-weight:300; line-height:1.3; padding:18px 0; border-bottom:1px solid rgba(239,232,218,.16); display:flex; gap:18px; align-items:baseline}
+.concerns li::before{content:""; flex:0 0 18px; height:1px; background:var(--gold); transform:translateY(-.3em)}
+@media (min-width:700px){ .concerns{grid-template-columns:1fr 1fr; column-gap:40px} }
+.band-assure{margin-top:36px; display:grid; gap:10px; color:var(--on-forest-2); font-size:.98rem}
+
+/* Steps */
+.steps{list-style:none; margin:0; padding:0; display:grid; counter-reset:s}
+.steps li{display:grid; align-content:start; grid-template-columns:64px 1fr; gap:8px 20px; padding:30px 0; border-top:1px solid var(--line); counter-increment:s}
+.steps li::before{content:counter(s); font-family:var(--serif); font-size:2.6rem; font-weight:300; line-height:1; color:var(--gold-ink); grid-row:span 2}
+.steps h3{margin:0}
+.steps p{margin:0; color:var(--ink-2); max-width:34em}
+@media (min-width:960px){
+  .steps{grid-template-columns:repeat(4,1fr); gap:40px}
+  .steps li{grid-template-columns:1fr; padding-top:28px}
+  .steps li::before{font-size:3.6rem; margin-bottom:28px; grid-row:auto}
+}
+
+/* Case list */
+.caselist{list-style:none; margin:0; padding:0}
+.caselist li{display:grid; gap:6px; padding:26px 0; border-bottom:1px solid var(--line)}
+.caselist li:first-child{border-top:1px solid var(--line)}
+.caselist strong{font-family:var(--serif); font-weight:400; font-size:clamp(1.35rem,2.3vw,1.8rem); letter-spacing:-.01em}
+.caselist span{color:var(--ink-2); max-width:40em}
+@media (min-width:860px){ .caselist li{grid-template-columns:minmax(0,5fr) minmax(0,6fr); gap:48px; align-items:baseline} }
+
+/* Network */
+.counsel{display:grid; gap:0}
+.counsel article{padding:36px 0; border-top:1px solid var(--line); display:grid; gap:14px}
+.counsel article:last-child{border-bottom:1px solid var(--line)}
+.counsel h3{font-size:clamp(1.7rem,3vw,2.35rem); font-weight:300}
+.counsel p{color:var(--ink-2); margin:0; max-width:34em}
+@media (min-width:860px){ .counsel{grid-template-columns:1fr 1fr; column-gap:64px} .counsel article:nth-last-child(2){border-bottom:1px solid var(--line)} }
+.footnote{margin-top:36px; max-width:46em}
+
+/* Spine illustration block */
+.split{display:grid; gap:48px; align-items:center}
+@media (min-width:960px){ .split{grid-template-columns:minmax(0,5fr) minmax(0,6fr); gap:88px} }
+.plate{background:#EDE3D1; aspect-ratio:4/5; position:relative; overflow:hidden}
+.plate svg{width:100%; height:100%}
+.plate figcaption{position:absolute; left:24px; bottom:20px; right:24px; color:#6F665A; font-size:.82rem; line-height:1.45}
+
+/* FAQ */
+.faq{border-top:1px solid var(--line)}
+.faq details{border-bottom:1px solid var(--line)}
+.faq summary{list-style:none; cursor:pointer; display:flex; justify-content:space-between; gap:24px; padding:26px 0; font-family:var(--serif); font-size:clamp(1.2rem,2vw,1.5rem); line-height:1.3}
+.faq summary::-webkit-details-marker{display:none}
+.faq summary::after{content:""; flex:0 0 14px; height:14px; margin-top:.45em; background:linear-gradient(var(--ink),var(--ink)) center/14px 1px no-repeat, linear-gradient(var(--ink),var(--ink)) center/1px 14px no-repeat; transition:transform .35s var(--ease)}
+.faq details[open] summary::after{transform:rotate(45deg)}
+.faq .a{padding:0 0 28px; color:var(--ink-2); max-width:44em}
+
+/* Closing */
+.closing{text-align:left}
+.closing h2{max-width:12em}
+.closing .hero-ctas{margin-top:36px}
+
+/* Page head */
+.page-head{padding:clamp(40px,7vw,96px) 0 clamp(40px,6vw,72px)}
+.page-head h1{font-size:clamp(2.7rem,7.2vw,5.4rem); max-width:12em}
+.page-head .lede{margin-top:26px}
+
+/* Footer */
+.site-footer{background:var(--ink); color:#D9D1C3; padding:72px 0 calc(40px + env(safe-area-inset-bottom,0px))}
+:root[data-theme="dark"] .site-footer{background:#0E0D0A}
+@media (prefers-color-scheme:dark){ :root:not([data-theme="light"]) .site-footer{background:#0E0D0A} }
+.foot-grid{display:grid; gap:40px}
+@media (min-width:860px){ .foot-grid{grid-template-columns:minmax(0,5fr) minmax(0,3fr) minmax(0,3fr)} }
+.site-footer .brand{color:#F1EADC}
+.site-footer .brand small{color:#9D9486}
+.foot-links{list-style:none; margin:0; padding:0; display:grid; gap:10px}
+.foot-links a{text-decoration:none; color:#D9D1C3}
+.foot-links a:hover{color:#fff}
+.disclosures{margin-top:56px; padding-top:28px; border-top:1px solid #3A362F; display:grid; gap:10px; font-size:.84rem; line-height:1.55; color:#9D9486; max-width:62em}
+
+/* Sticky mobile CTA */
+.sticky-cta{position:fixed; left:0; right:0; bottom:0; z-index:45; padding:12px var(--gutter) calc(12px + env(safe-area-inset-bottom,0px)); background:color-mix(in srgb,var(--bg) 92%,transparent); -webkit-backdrop-filter:blur(14px); backdrop-filter:blur(14px); border-top:1px solid var(--line-soft); display:flex; gap:10px; transform:translateY(110%); transition:transform .45s var(--ease)}
+.sticky-cta.show{transform:none}
+.sticky-cta .btn{flex:1; min-height:52px}
+.sticky-cta .call{flex:0 0 52px; padding:0}
+@media (min-width:960px){ .sticky-cta{display:none} }
+
+/* Reveal */
+.reveal{opacity:0; transform:translateY(18px); transition:opacity 1s var(--ease), transform 1s var(--ease)}
+.reveal.in{opacity:1; transform:none}
+
+/* ============ Funnel ============ */
+.funnel{min-height:100%; display:flex; flex-direction:column}
+.f-top{position:sticky; top:env(safe-area-inset-top,0px); z-index:30; background:var(--bg); border-bottom:1px solid var(--line-soft)}
+.f-top .row{display:flex; align-items:center; justify-content:space-between; height:64px}
+.f-close{display:inline-flex; align-items:center; gap:8px; text-decoration:none; font-size:.92rem; color:var(--ink-2); min-height:44px}
+.progress{display:grid; grid-template-columns:repeat(6,1fr); gap:6px; padding-bottom:14px}
+.progress .seg{height:3px; background:var(--line-soft); position:relative; overflow:hidden; border-radius:2px}
+.progress .seg i{position:absolute; inset:0; background:var(--ink); transform-origin:left; transform:scaleX(var(--p,0)); transition:transform .6s var(--ease)}
+.progress-labels{display:none; grid-template-columns:repeat(6,1fr); gap:6px; padding-bottom:12px; font-size:.78rem; color:var(--ink-3)}
+.progress-labels span.on{color:var(--ink)}
+@media (min-width:700px){ .progress-labels{display:grid} }
+.f-body{flex:1; display:grid; padding:clamp(28px,5vw,64px) 0 140px}
+@media (min-width:960px){ .f-body .wrap{display:grid; grid-template-columns:minmax(0,4fr) minmax(0,7fr); gap:88px} }
+.f-aside{display:none}
+@media (min-width:960px){ .f-aside{display:block; position:sticky; top:150px; align-self:start} }
+.f-aside p{color:var(--ink-2)}
+.f-aside .assure{margin-top:28px; display:grid; gap:14px; font-size:.95rem; color:var(--ink-2); border-top:1px solid var(--line); padding-top:22px}
+.f-step{max-width:640px}
+.f-step.enter{animation:stepIn .5s var(--ease)}
+.f-step.enter-back{animation:stepBack .5s var(--ease)}
+@keyframes stepIn{from{opacity:0; transform:translateX(22px)} to{opacity:1; transform:none}}
+@keyframes stepBack{from{opacity:0; transform:translateX(-22px)} to{opacity:1; transform:none}}
+.f-count{font-size:.88rem; color:var(--ink-3); margin-bottom:14px}
+.f-step h1{font-size:clamp(2.1rem,5.4vw,3.2rem); line-height:1.06; font-weight:300; letter-spacing:-.022em}
+.f-step .f-lede{margin:14px 0 0; color:var(--ink-2); font-size:1.05rem; max-width:32em}
+.q{border:0; margin:34px 0 0; padding:0; min-width:0}
+.q legend{font-size:1.02rem; font-weight:500; padding:0; margin-bottom:4px}
+.q .help{font-size:.92rem; color:var(--ink-3); margin:2px 0 0; max-width:34em}
+.choices{display:grid; gap:10px; margin-top:14px}
+.choices.c2{grid-template-columns:1fr 1fr}
+.choices.c3{grid-template-columns:repeat(3,1fr)}
+@media (max-width:420px){ .choices.c3.wrapok{grid-template-columns:1fr} }
+.choice{position:relative; display:flex; align-items:center; gap:14px; width:100%; min-height:58px; padding:14px 18px; text-align:left; background:var(--surface); border:1px solid var(--line); border-radius:12px; cursor:pointer; font-size:1rem; line-height:1.3; transition:border-color .25s var(--ease), background .25s var(--ease), transform .15s}
+.choice:hover{border-color:var(--ink-3)}
+.choice:active{transform:scale(.99)}
+.choice .mk{flex:0 0 20px; height:20px; border:1px solid var(--ink-3); border-radius:50%; display:grid; place-items:center; transition:all .25s var(--ease)}
+.choice.multi .mk{border-radius:5px}
+.choice[aria-pressed="true"]{border-color:var(--ink); background:color-mix(in srgb,var(--surface) 84%,var(--gold)); box-shadow:inset 0 0 0 1px var(--ink)}
+.choice[aria-pressed="true"] .mk{background:var(--ink); border-color:var(--ink)}
+.choice[aria-pressed="true"] .mk::after{content:""; width:8px; height:8px; border-radius:50%; background:var(--bg)}
+.choice.multi[aria-pressed="true"] .mk::after{width:10px; height:6px; border-radius:0; background:none; border-left:2px solid var(--bg); border-bottom:2px solid var(--bg); transform:rotate(-45deg) translate(1px,-1px)}
+.choice .sub{display:block; font-size:.86rem; color:var(--ink-3); margin-top:3px}
+.choices.c3 .choice,.choices.c2 .choice.compact{justify-content:center; text-align:center; padding:14px 10px}
+.choices.c3 .choice .mk,.choices.c2 .choice.compact .mk{display:none}
+.field{margin-top:22px; display:grid; gap:8px}
+.field label{font-size:.95rem; font-weight:500}
+.field .opt{font-weight:400; color:var(--ink-3)}
+.input,select.input,textarea.input{width:100%; min-height:56px; padding:14px 16px; font:inherit; font-size:1.0625rem; color:var(--ink); background:var(--surface); border:1px solid var(--line); border-radius:12px; appearance:none; -webkit-appearance:none; transition:border-color .25s}
+textarea.input{min-height:120px; resize:vertical}
+select.input{background-image:linear-gradient(45deg,transparent 50%,var(--ink-2) 50%),linear-gradient(135deg,var(--ink-2) 50%,transparent 50%); background-position:calc(100% - 22px) 50%,calc(100% - 16px) 50%; background-size:6px 6px; background-repeat:no-repeat; padding-right:44px}
+.input:focus{outline:none; border-color:var(--ink); box-shadow:0 0 0 3px color-mix(in srgb,var(--gold) 30%,transparent)}
+.input[aria-invalid="true"]{border-color:var(--error)}
+.grid2{display:grid; gap:0 14px}
+@media (min-width:560px){ .grid2{grid-template-columns:1fr 1fr} }
+.err{color:var(--error); font-size:.9rem; margin-top:14px; min-height:1.2em}
+.explain{margin-top:12px; padding:16px 18px; border-left:2px solid var(--gold); background:var(--bg-alt); font-size:.95rem; color:var(--ink-2); border-radius:0 8px 8px 0}
+.reveal-in{animation:rise .45s var(--ease) forwards}
+.consent{display:grid; grid-template-columns:24px 1fr; gap:12px; margin-top:18px; font-size:.9rem; line-height:1.5; color:var(--ink-2); cursor:pointer}
+.consent input{width:22px; height:22px; margin:1px 0 0; accent-color:var(--ink)}
+.f-actions{position:fixed; left:0; right:0; bottom:0; z-index:30; background:color-mix(in srgb,var(--bg) 94%,transparent); -webkit-backdrop-filter:blur(12px); backdrop-filter:blur(12px); border-top:1px solid var(--line-soft); padding:12px 0 calc(12px + env(safe-area-inset-bottom,0px))}
+.f-actions .row{display:flex; gap:10px; max-width:640px}
+.f-actions .btn-primary{flex:1}
+.f-actions .back{flex:0 0 auto; padding:0 1.2rem}
+@media (min-width:960px){
+  .f-actions{position:static; background:none; border:0; -webkit-backdrop-filter:none; backdrop-filter:none; padding:40px 0 0}
+  .f-actions .wrap{padding:0}
+  .f-actions .btn-primary{flex:0 0 auto; min-width:220px}
+}
+.privacy-line{display:flex; gap:10px; align-items:flex-start; margin-top:28px; font-size:.86rem; color:var(--ink-3); max-width:34em}
+
+/* Received & documents */
+.done-mark{width:56px; height:56px; border-radius:50%; border:1px solid var(--gold); display:grid; place-items:center; margin-bottom:28px}
+.doclist{list-style:none; margin:0; padding:0; border-top:1px solid var(--line)}
+.doclist li{display:flex; align-items:center; justify-content:space-between; gap:16px; padding:18px 0; border-bottom:1px solid var(--line)}
+.doclist .dname{font-size:1.02rem}
+.doclist .dfiles{font-size:.85rem; color:var(--ok); margin-top:2px; word-break:break-word}
+.doclist label.btn{min-height:44px; padding:0 1rem; font-size:.9rem; flex:0 0 auto}
+.doclist input[type=file]{position:absolute; width:1px; height:1px; opacity:0}
+.proto-note{display:inline-block; font-size:.8rem; color:var(--ink-3); border:1px dashed var(--line); padding:6px 10px; border-radius:6px; margin-top:18px}
+.toast{position:fixed; left:50%; bottom:calc(96px + env(safe-area-inset-bottom,0px)); transform:translate(-50%,20px); opacity:0; background:var(--ink); color:var(--bg); padding:12px 18px; border-radius:8px; font-size:.92rem; z-index:90; transition:all .35s var(--ease); pointer-events:none; max-width:calc(100% - 40px)}
+.toast.show{opacity:1; transform:translate(-50%,0)}
+
+/* Legal placeholder */
+.legal h2{font-size:1.6rem; margin:40px 0 12px; font-weight:400}
+.legal p{color:var(--ink-2); max-width:44em}
+.pending{background:var(--bg-alt); border-left:2px solid var(--gold); padding:14px 18px; font-size:.92rem; max-width:44em}
+
+/* Contact */
+.contact-grid{display:grid; gap:48px}
+@media (min-width:960px){ .contact-grid{grid-template-columns:minmax(0,5fr) minmax(0,6fr); gap:88px} }
+.contact-ways{display:grid; border-top:1px solid var(--line)}
+.contact-ways a,.contact-ways div{display:grid; gap:2px; padding:22px 0; border-bottom:1px solid var(--line); text-decoration:none}
+.contact-ways strong{font-family:var(--serif); font-weight:400; font-size:1.6rem}
+.contact-ways span{color:var(--ink-3); font-size:.92rem}
+
+@media (prefers-reduced-motion:reduce){
+  *,*::before,*::after{animation-duration:.001ms!important; animation-delay:0s!important; transition-duration:.001ms!important}
+  .trail{stroke-dashoffset:0} .hero-rise,.reveal{opacity:1; transform:none}
+}
+
+/* ============ Admin ============ */
+.admin{font-size:.95rem; min-height:100%; background:var(--bg)}
+.a-top{background:var(--forest); color:var(--on-forest); position:sticky; top:env(safe-area-inset-top,0px); z-index:30}
+.a-top .row{display:flex; align-items:center; justify-content:space-between; height:60px; gap:16px}
+.a-top .brand{color:var(--on-forest); font-size:1.2rem}
+.a-top .tag{font-size:.78rem; padding:4px 10px; border:1px solid rgba(239,232,218,.3); border-radius:999px; color:var(--on-forest-2)}
+.a-wrap{max-width:1440px; margin:0 auto; padding:0 clamp(16px,3vw,32px)}
+.a-warn{font-size:.82rem; color:var(--ink-3); padding:10px 0; border-bottom:1px solid var(--line-soft)}
+.metrics{display:grid; grid-template-columns:repeat(2,1fr); gap:1px; background:var(--line-soft); border:1px solid var(--line-soft); margin:20px 0}
+.metrics div{background:var(--surface); padding:14px 16px}
+.metrics b{display:block; font-family:var(--serif); font-weight:400; font-size:1.7rem; line-height:1.1}
+.metrics span{font-size:.8rem; color:var(--ink-3)}
+@media (min-width:860px){ .metrics{grid-template-columns:repeat(6,1fr)} }
+.filters{display:flex; gap:8px; overflow-x:auto; padding-bottom:12px; -webkit-overflow-scrolling:touch}
+.chip{flex:0 0 auto; min-height:36px; padding:0 14px; border-radius:999px; border:1px solid var(--line); background:transparent; cursor:pointer; font-size:.85rem; white-space:nowrap}
+.chip[aria-pressed="true"]{background:var(--ink); color:var(--bg); border-color:var(--ink)}
+.a-grid{display:grid; gap:20px; padding-bottom:60px}
+@media (min-width:1080px){ .a-grid{grid-template-columns:380px 1fr; align-items:start} .a-list{position:sticky; top:80px; max-height:calc(100vh - 100px); overflow:auto} }
+.a-list{border:1px solid var(--line-soft); background:var(--surface)}
+.lead-row{display:block; width:100%; text-align:left; background:none; border:0; border-bottom:1px solid var(--line-soft); padding:14px 16px; cursor:pointer}
+.lead-row:hover{background:var(--bg)}
+.lead-row[aria-current="true"]{background:var(--bg-alt); box-shadow:inset 3px 0 0 var(--gold)}
+.lead-row .t{display:flex; justify-content:space-between; gap:10px; font-weight:600}
+.lead-row .m{font-size:.84rem; color:var(--ink-3); margin-top:2px}
+.flags{display:flex; flex-wrap:wrap; gap:5px; margin-top:8px}
+.flag{font-size:.74rem; padding:2px 8px; border-radius:4px; background:var(--bg-alt); color:var(--ink-2)}
+.flag.hi{background:color-mix(in srgb,var(--gold) 26%,var(--surface)); color:var(--ink)}
+.status{font-size:.74rem; font-weight:500; padding:2px 8px; border-radius:999px; border:1px solid var(--line); white-space:nowrap; color:var(--ink-2)}
+.status.s-New{border-color:var(--gold); color:var(--gold-ink)}
+.status.s-Accepted{border-color:var(--ok); color:var(--ok)}
+.status.s-Declined,.status.s-Closed{color:var(--ink-3)}
+.a-detail{border:1px solid var(--line-soft); background:var(--surface); padding:clamp(18px,3vw,32px)}
+.a-detail h2{font-size:clamp(1.8rem,3vw,2.4rem); font-weight:400}
+.a-head{display:grid; gap:16px; padding-bottom:22px; border-bottom:1px solid var(--line-soft)}
+@media (min-width:860px){ .a-head{grid-template-columns:1fr auto; align-items:end} }
+.a-controls{display:grid; gap:12px; grid-template-columns:1fr 1fr}
+.a-controls label{font-size:.78rem; color:var(--ink-3); display:grid; gap:4px}
+.a-controls select{min-height:44px; font-size:.92rem; border-radius:8px; padding:8px 36px 8px 12px}
+.a-sections{display:grid; gap:0 36px; margin-top:8px}
+@media (min-width:860px){ .a-sections{grid-template-columns:1fr 1fr} }
+.a-sec{padding:20px 0; border-bottom:1px solid var(--line-soft)}
+.a-sec h3{font-family:var(--sans); font-size:.82rem; font-weight:600; color:var(--gold-ink); letter-spacing:.02em; margin-bottom:10px}
+.a-sec dl{display:grid; grid-template-columns:minmax(120px,40%) 1fr; gap:6px 12px; margin:0}
+.a-sec dt{color:var(--ink-3); font-size:.86rem}
+.a-sec dd{margin:0; font-size:.9rem}
+.match{margin-top:24px; padding:20px; background:var(--bg); border:1px solid var(--line-soft)}
+.match h3{font-family:var(--sans); font-size:.95rem; font-weight:600; margin-bottom:4px}
+.match-row{display:grid; gap:8px; padding:14px 0; border-top:1px solid var(--line-soft)}
+@media (min-width:700px){ .match-row{grid-template-columns:200px 1fr auto; align-items:center} }
+.match-row .btn{min-height:38px; padding:0 14px; font-size:.84rem}
+.notes{margin-top:24px}
+.notes textarea{min-height:90px; font-size:.95rem; border-radius:8px}
+.activity{list-style:none; margin:14px 0 0; padding:0; font-size:.84rem; color:var(--ink-3); display:grid; gap:6px}
+.roster{margin-top:28px}
+.roster-table-wrap{overflow-x:auto; border:1px solid var(--line-soft); background:var(--surface)}
+.roster table{border-collapse:collapse; width:100%; min-width:720px; font-size:.86rem}
+.roster th,.roster td{padding:10px 14px; border-bottom:1px solid var(--line-soft); text-align:left; vertical-align:top}
+.roster th{font-weight:600; color:var(--ink-3); font-size:.78rem}
+</style>
+</head>
+<body>
+<div id="app"></div>
+<div class="toast" id="toast" role="status" aria-live="polite"></div>
+<script>
+/* =====================================================================
+   CONFIG — brand + contact details. Domain: evaluatemyinjury.com
+   ===================================================================== */
+const CONFIG = {
+  brand: 'Evaluate My Injury',
+  domain: 'evaluatemyinjury.com',
+  brandSub: 'Case desk',            // shown only in the internal admin header
+  legalName: 'Evaluate My Injury, LLC [placeholder — confirm legal entity]',
+  phoneDisplay: '(973) 920-7380',
+  phoneHref: 'tel:+19739207380',
+  email: 'info@evaluatemyinjury.com',
+  hours: 'Monday to Friday, 8am to 7pm Central. Saturday, 9am to 2pm.',
+  metaPixelId: '',            // set in production; see Analytics.init
+};
+
+/* =====================================================================
+   COMPLIANCE — every piece of legal/disclosure copy lives here so counsel can
+   revise it in one place. NOTHING here has been legally reviewed.
+   ===================================================================== */
+const COMPLIANCE = {
+  notLawFirm: `${CONFIG.brand} is not a law firm and does not provide legal advice.`,
+  noRelationship: 'Submitting information does not create an attorney-client relationship with us or with any attorney.',
+  independent: 'Participating attorneys are independent and are not employed by us. Each attorney decides independently whether to offer a consultation or representation.',
+  disclosedFirst: 'The attorney being considered for your case will be identified to you before any consultation or representation.',
+  noGuarantee: 'Not every case will be matched with an attorney. No outcome or result is promised.',
+  free: 'There is no cost to submit a case for review.',
+  heroShort: 'We are not a law firm. Submitting your information does not create an attorney-client relationship.',
+  acknowledgment: `I understand ${CONFIG.brand} is not a law firm, that submitting this information does not create an attorney-client relationship, that ${CONFIG.brand} may call or email me about my review, and I agree to the Privacy Policy and Terms.`,
+  njAd: 'No aspect of this advertisement has been approved by the Supreme Court of New Jersey.',
+  jurisdictionPending: '[Attorney advertising and referral-service disclosures required in specific states will appear here after jurisdiction-specific legal review.]',
+};
+
+/* =====================================================================
+   OPTIONS — value/label pairs shared by the funnel and the admin view.
+   ===================================================================== */
+const O = {
+  role: [['driver','Driver'],['passenger','Passenger'],['pedestrian','Pedestrian']],
+  vehicles: [['1','One'],['2','Two'],['3+','Three or more']],
+  yns: [['yes','Yes'],['no','No'],['unsure','Not sure']],
+  yn: [['yes','Yes'],['no','No']],
+  ynk: [['yes','Yes'],['no','No'],['unknown',"I don't know"]],
+  fault: [['other','The other driver'],['partial','I may have been partially responsible'],['disputed','Fault is being disputed'],['multiple','Several vehicles were involved'],['unsure',"I'm not sure yet"]],
+  collision: [['rear','Rear-end'],['intersection','At an intersection'],['lane','A vehicle changed lanes'],['headon','Head-on'],['other','Something else']],
+  citation: [['other','Yes, to the other driver'],['me','Yes, to me'],['no','No'],['unsure','Not sure']],
+  limits: [['yes','Yes'],['no','No'],['what',"I'm not sure what that means"]],
+  insurerContact: [['theirs',"Yes, the other driver's insurer"],['mine','Yes, my own insurer'],['both','Both have'],['no','Not yet']],
+  injuries: [['neck','Neck'],['lowback','Lower back'],['midback','Mid-back'],['shoulder','Shoulder'],['hip','Hip'],['knee','Knee'],['foot','Foot or ankle'],['head','Head or concussion'],['fracture','A broken bone'],['other','Somewhere else']],
+  care: [['ambulance','Ambulance'],['er','Emergency room'],['admitted','Admitted to the hospital'],['pt','Physical therapy or chiropractic'],['pain','Pain management'],['specialist','A specialist (orthopedic, neurology)'],['ct','CT scan'],['injections','Injections'],['surgeryRec','Surgery was recommended'],['surgeryDone','Surgery was performed']],
+  mri: [['report','Yes, and I have the report'],['images','Yes, and I have the images'],['both','Yes, I have both'],['obtain','Yes, but I need to get them'],['no','No'],['unsure','Not sure']],
+  represented: [['no','No'],['yes','Yes'],['previous','I was, but not anymore'],['unsure','Not sure']],
+  concerns: [['communication','Communication'],['progress','How the case is progressing'],['liability','Fault and liability'],['coverage','Insurance coverage'],['medical','My medical treatment'],['settlement','Settlement discussions'],['litigation','Filing a lawsuit'],['changing',"I'm considering changing attorneys"],['perspective','I simply want another perspective'],['other','Something else']],
+  contactPref: [['call','Call'],['email','Email']],
+  language: [['en','English'],['es','Español'],['other','Other']],
+};
+const STATES = ['Alabama','Alaska','Arizona','Arkansas','California','Colorado','Connecticut','Delaware','District of Columbia','Florida','Georgia','Hawaii','Idaho','Illinois','Indiana','Iowa','Kansas','Kentucky','Louisiana','Maine','Maryland','Massachusetts','Michigan','Minnesota','Mississippi','Missouri','Montana','Nebraska','Nevada','New Hampshire','New Jersey','New Mexico','New York','North Carolina','North Dakota','Ohio','Oklahoma','Oregon','Pennsylvania','Rhode Island','South Carolina','South Dakota','Tennessee','Texas','Utah','Vermont','Virginia','Washington','West Virginia','Wisconsin','Wyoming'];
+const STATE_ABBR = {Alabama:'AL',Alaska:'AK',Arizona:'AZ',Arkansas:'AR',California:'CA',Colorado:'CO',Connecticut:'CT',Delaware:'DE','District of Columbia':'DC',Florida:'FL',Georgia:'GA',Hawaii:'HI',Idaho:'ID',Illinois:'IL',Indiana:'IN',Iowa:'IA',Kansas:'KS',Kentucky:'KY',Louisiana:'LA',Maine:'ME',Maryland:'MD',Massachusetts:'MA',Michigan:'MI',Minnesota:'MN',Mississippi:'MS',Missouri:'MO',Montana:'MT',Nebraska:'NE',Nevada:'NV','New Hampshire':'NH','New Jersey':'NJ','New Mexico':'NM','New York':'NY','North Carolina':'NC','North Dakota':'ND',Ohio:'OH',Oklahoma:'OK',Oregon:'OR',Pennsylvania:'PA','Rhode Island':'RI','South Carolina':'SC','South Dakota':'SD',Tennessee:'TN',Texas:'TX',Utah:'UT',Vermont:'VT',Virginia:'VA',Washington:'WA','West Virginia':'WV',Wisconsin:'WI',Wyoming:'WY'};
+const DOC_TYPES = [
+  ['police','Police report'],['photos','Accident photos or video'],['insurance','Insurance cards or claim letters'],['decpage','Declaration page'],
+  ['mri','MRI report'],['medical','Relevant medical records'],['surgery','Surgical recommendation'],['procedures','Injection or procedure records'],
+  ['offers','Settlement offers in writing'],['attorney','Current attorney information'],
+];
+const STATUSES = ['New','Needs Information','Screening','Attorney Review','Consultation Requested','Accepted','Declined','Closed'];
+const label = (list, v) => { const f = (O[list]||[]).find(x => x[0] === v); return f ? f[1] : (v || '—'); };
+const labels = (list, arr) => (arr && arr.length) ? arr.map(v => label(list, v)).join(', ') : '—';
+
+/* =====================================================================
+   Safe storage helpers (storage can be unavailable — never let it break the page)
+   ===================================================================== */
+const Safe = {
+  get(store, k, fallback){ try { const v = window[store].getItem(k); return v ? JSON.parse(v) : fallback; } catch(e){ return fallback; } },
+  set(store, k, v){ try { window[store].setItem(k, JSON.stringify(v)); } catch(e){} },
+  del(store, k){ try { window[store].removeItem(k); } catch(e){} },
+};
+const uid = (p='') => p + Date.now().toString(36) + Math.random().toString(36).slice(2,8);
+const esc = s => String(s ?? '').replace(/[&<>"']/g, c => ({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
+
+/* =====================================================================
+   ATTRIBUTION — first-touch UTM + Meta identifiers, preserved across the session.
+   Production: also persist server-side with the lead, and read _fbp/_fbc cookies for CAPI.
+   ===================================================================== */
+const Attribution = {
+  KEYS: ['utm_source','utm_medium','utm_campaign','utm_content','utm_term','fbclid','campaign_id','adset_id','ad_id','placement'],
+  capture(){
+    const existing = Safe.get('sessionStorage','mcr_attr', null);
+    const qs = new URLSearchParams(location.search);
+    const found = {};
+    this.KEYS.forEach(k => { if (qs.get(k)) found[k] = qs.get(k); });
+    if (!existing || Object.keys(found).length){
+      Safe.set('sessionStorage','mcr_attr', { ...(existing||{}), ...found, landing_page: existing?.landing_page || location.pathname + location.search, referrer: existing?.referrer ?? document.referrer, first_seen: existing?.first_seen || new Date().toISOString() });
+    }
+  },
+  get(){ return Safe.get('sessionStorage','mcr_attr', {}); },
+};
+
+/* =====================================================================
+   ANALYTICS — funnel events. Each event gets an event_id so the browser Pixel
+   and the server-side Conversions API can be deduplicated later.
+   ===================================================================== */
+const Analytics = {
+  fired: new Set(),
+  init(){
+    window.dataLayer = window.dataLayer || [];
+    // Production: load the Meta Pixel base code here when CONFIG.metaPixelId is set
+    // (connect.facebook.net must then be allowed by the site's content-security policy).
+  },
+  track(name, data = {}, { once = false } = {}){
+    if (once && this.fired.has(name)) return;
+    this.fired.add(name);
+    const event_id = uid('ev_');
+    const payload = { event: name, event_id, ts: new Date().toISOString(), ...Attribution.get(), ...data };
+    window.dataLayer.push(payload);
+    const standard = { CaseReviewSubmitted: 'Lead', ContactSubmitted: 'Contact' };
+    if (typeof window.fbq === 'function'){
+      standard[name] ? fbq('track', standard[name], data, { eventID: event_id }) : fbq('trackCustom', name, data, { eventID: event_id });
+    }
+    // Production: POST { name, event_id, ... } to /api/events -> Meta Conversions API
+    console.debug('[analytics]', name, payload);
+    return event_id;
+  },
+};
+
+/* =====================================================================
+   INTEGRATIONS — MOCK. Interfaces are real; implementations are placeholders.
+   Replace each body with a call to your API route. Do not send medical data by email.
+   ===================================================================== */
+const Integrations = {
+  /** POST /api/case-reviews -> validate (zod) -> encrypt PII at rest -> CRM upsert -> return { id } */
+  async submitCaseReview(lead){
+    await new Promise(r => setTimeout(r, 900));
+    LeadStore.add(lead);                             // MOCK: this browser only
+    return { ok: true, id: lead.id };
+  },
+  /** Production: request a short-lived pre-signed URL (e.g. S3 with SSE-KMS), upload directly, virus-scan, then attach to the lead. */
+  async uploadDocument(leadId, docType, file){
+    await new Promise(r => setTimeout(r, 600));
+    LeadStore.attach(leadId, docType, file.name);    // MOCK: stores the file NAME only
+    return { ok: true };
+  },
+};
+
+/* =====================================================================
+   LEAD STORE — MOCK persistence so the admin concept can show submissions made in this browser.
+   ===================================================================== */
+const LeadStore = {
+  KEY: 'mcr_leads_v1',
+  all(){ let l = Safe.get('localStorage', this.KEY, null); if (!l){ l = SAMPLE_LEADS(); Safe.set('localStorage', this.KEY, l); } return l; },
+  save(list){ Safe.set('localStorage', this.KEY, list); this._cache = list; },
+  add(lead){ const l = this.all(); l.unshift(lead); this.save(l); },
+  update(id, patch, note){ const l = this.all(); const i = l.findIndex(x => x.id === id); if (i < 0) return; l[i] = { ...l[i], ...patch }; if (note) l[i].activity = [{ at: new Date().toISOString(), text: note }, ...(l[i].activity||[])]; this.save(l); return l[i]; },
+  attach(id, type, name){ const l = this.all(); const x = l.find(z => z.id === id); if (!x) return; x.documents = x.documents || {}; (x.documents[type] = x.documents[type] || []).push(name); x.activity = [{ at: new Date().toISOString(), text: `Document received: ${DOC_TYPES.find(d=>d[0]===type)?.[1]}` }, ...(x.activity||[])]; this.save(l); },
+  reset(){ Safe.del('localStorage', this.KEY); },
+};
+
+/* =====================================================================
+   INTERNAL NETWORK — never rendered on public pages. Names are placeholders.
+   ===================================================================== */
+const ATTORNEYS = [
+  { id:'a1', name:'Attorney A', firm:'Firm on file', states:['TX'], areas:'Houston, Austin', tags:['auto','commercial','significant','spine','surgery','trial','litigation','spanish'] },
+  { id:'a2', name:'Attorney B', firm:'Firm on file', states:['TX','OK'], areas:'Dallas–Fort Worth, Oklahoma City', tags:['auto','disputed','low','umuim','spine'] },
+  { id:'a3', name:'Attorney C', firm:'Firm on file', states:['GA'], areas:'Atlanta metro', tags:['auto','rideshare','disputed','litigation','trial','fractures'] },
+  { id:'a4', name:'Attorney D', firm:'Firm on file', states:['CA'], areas:'San Diego, Orange County', tags:['auto','umuim','fractures','surgery','spanish','litigation'] },
+  { id:'a5', name:'Attorney E', firm:'Firm on file', states:['CA','NV'], areas:'Los Angeles, Las Vegas', tags:['auto','commercial','significant','tbi','trial','litigation','spanish'] },
+  { id:'a6', name:'Attorney F', firm:'Firm on file', states:['FL'], areas:'Tampa, Orlando', tags:['auto','tbi','spine','umuim','low'] },
+  { id:'a7', name:'Attorney G', firm:'Firm on file', states:['FL','GA'], areas:'Jacksonville, Savannah', tags:['auto','commercial','disputed','trial','litigation'] },
+  { id:'a8', name:'Attorney H', firm:'Firm on file', states:['AZ'], areas:'Phoenix, Tucson', tags:['auto','low','umuim','spine','spanish'] },
+  { id:'a9', name:'Attorney I', firm:'Firm on file', states:['NV','AZ'], areas:'Las Vegas, Henderson, Phoenix', tags:['auto','commercial','surgery','spine','spanish','litigation'] },
+  { id:'a10', name:'Attorney J', firm:'Firm on file', states:['GA','TX'], areas:'Atlanta, Houston', tags:['auto','rideshare','significant','surgery','tbi','trial'] },
+];
+const TAG_LABEL = { auto:'Auto', commercial:'Commercial vehicle', rideshare:'Uber/Lyft', disputed:'Disputed liability', significant:'Significant policy', low:'Low policy', umuim:'UM/UIM', spine:'Spine', surgery:'Surgery', tbi:'TBI', fractures:'Fractures', trial:'Trial', litigation:'Litigation', spanish:'Spanish' };
+
+/* Derive screening factors from an intake (used for internal matching only). */
+function caseFactors(i){
+  const f = new Set(['auto']);
+  if (i.commercialVehicle === 'yes' || i.commercialInsurance === 'yes' || i.otherWorking === 'yes') f.add('commercial');
+  if (i.rideshare === 'yes') f.add('rideshare');
+  if (['partial','disputed','multiple','unsure'].includes(i.fault)) f.add('disputed');
+  const lim = (i.limits||'').replace(/\s/g,'');
+  if (/^(15|20|25|30)\//.test(lim)) f.add('low');
+  if (/^(100|250|300|500|1,?000)/.test(lim) || i.commercialInsurance === 'yes') f.add('significant');
+  if (i.otherUninsured === 'yes' || i.umuim === 'yes') f.add('umuim');
+  if ((i.injuries||[]).some(x => ['neck','lowback','midback'].includes(x))) f.add('spine');
+  if ((i.care||[]).some(x => ['surgeryRec','surgeryDone'].includes(x))) f.add('surgery');
+  if ((i.injuries||[]).includes('head')) f.add('tbi');
+  if ((i.injuries||[]).includes('fracture')) f.add('fractures');
+  if ((i.concerns||[]).includes('litigation')) { f.add('litigation'); f.add('trial'); }
+  if (i.language === 'es') f.add('spanish');
+  return [...f];
+}
+function suggestAttorneys(i){
+  const st = STATE_ABBR[i.state]; const factors = caseFactors(i).filter(x => x !== 'auto');
+  return ATTORNEYS.map(a => {
+    const matched = factors.filter(t => a.tags.includes(t));
+    return { a, matched, missing: factors.filter(t => !a.tags.includes(t)), inArea: a.states.includes(st) };
+  }).filter(x => x.inArea).sort((x,y) => y.matched.length - x.matched.length).slice(0,3);
+}
+
+/* =====================================================================
+   SAMPLE LEADS — realistic seed data for the internal concept.
+   ===================================================================== */
+function SAMPLE_LEADS(){
+  const d = n => new Date(Date.now() - n*36e5).toISOString();
+  const base = { documents:{}, activity:[], notes:'', assignedTo:'' };
+  const L = (id, hrs, status, intake, attr, extra={}) => ({ ...base, id, createdAt:d(hrs), status, intake, attribution:attr, consent:{ ack:true, at:d(hrs) }, activity:[{ at:d(hrs), text:'Case review submitted' }], ...extra });
+  return [
+    L('L-2419', 3, 'New', { role:'driver', date:'2026-08-30', state:'Texas', zip:'77008', vehicles:'2', police:'yes', rideshare:'no', commercialVehicle:'yes', fault:'other', collision:['rear'], citation:'other', witnesses:'yes', media:'yes', knowsInsurer:'yes', insurer:'Progressive Commercial', knowsLimits:'no', limits:'', otherUninsured:'no', commercialInsurance:'yes', umuim:'yes', drivingForWork:'no', otherWorking:'yes', decPage:'yes', insurerContact:'theirs', offer:'no', injuries:['neck','lowback'], care:['er','pt','specialist','injections','surgeryRec'], stillTreating:'yes', missedWork:'yes', mri:'both', represented:'yes', concerns:['communication','settlement'], firm:'', firstName:'Daniela', lastName:'Reyes', phone:'(713) 555-0188', email:'d.reyes@example.com', contactPref:'call', language:'es' },
+      { utm_source:'facebook', utm_medium:'paid_social', utm_campaign:'TX_SecondOpinion_Q3', adset_id:'23851120', ad_id:'23851177', placement:'instagram_reels' },
+      { documents:{ police:['HPD_report_0830.pdf'], mri:['MRI_Cspine_Lspine.pdf'] } }),
+    L('L-2418', 20, 'Screening', { role:'passenger', date:'2026-09-12', state:'Georgia', zip:'30318', vehicles:'3+', police:'yes', rideshare:'yes', commercialVehicle:'no', fault:'disputed', collision:['intersection'], citation:'unsure', witnesses:'unsure', media:'no', knowsInsurer:'no', insurer:'', knowsLimits:'what', limits:'', otherUninsured:'unknown', commercialInsurance:'unknown', umuim:'unknown', drivingForWork:'no', otherWorking:'unknown', decPage:'no', insurerContact:'both', offer:'no', injuries:['shoulder','neck'], care:['er','pt'], stillTreating:'yes', missedWork:'yes', mri:'report', represented:'no', concerns:[], firm:'', firstName:'Marcus', lastName:'Thompson', phone:'(404) 555-0131', email:'marcus.t@example.com', contactPref:'call', language:'en' },
+      { utm_source:'facebook', utm_medium:'paid_social', utm_campaign:'GA_Rideshare_Test', adset_id:'23850981', ad_id:'23851002', placement:'facebook_feed' }, { assignedTo:'' }),
+    L('L-2415', 46, 'Attorney Review', { role:'pedestrian', date:'2026-07-21', state:'California', zip:'92101', vehicles:'1', police:'yes', rideshare:'no', commercialVehicle:'no', fault:'other', collision:['intersection'], citation:'other', witnesses:'yes', media:'yes', knowsInsurer:'no', insurer:'', knowsLimits:'no', limits:'', otherUninsured:'yes', commercialInsurance:'no', umuim:'yes', drivingForWork:'no', otherWorking:'no', decPage:'yes', insurerContact:'mine', offer:'no', injuries:['knee','fracture'], care:['ambulance','er','admitted','specialist','ct','surgeryDone'], stillTreating:'yes', missedWork:'yes', mri:'both', represented:'no', concerns:[], firm:'', firstName:'Linh', lastName:'Pham', phone:'(619) 555-0107', email:'linh.pham@example.com', contactPref:'call', language:'en' },
+      { utm_source:'instagram', utm_medium:'paid_social', utm_campaign:'CA_SecondOpinion_Q3', adset_id:'23850770', ad_id:'23850791', placement:'instagram_stories' },
+      { assignedTo:'a4', documents:{ police:['SDPD_incident.pdf'], mri:['MRI_Left_Knee.pdf'], medical:['Discharge_summary.pdf','Ortho_op_note.pdf'], decpage:['Dec_page_2026.pdf'] } }),
+    L('L-2411', 70, 'Needs Information', { role:'driver', date:'2026-06-03', state:'Arizona', zip:'85016', vehicles:'2', police:'no', rideshare:'no', commercialVehicle:'no', fault:'partial', collision:['lane'], citation:'no', witnesses:'no', media:'yes', knowsInsurer:'yes', insurer:'GEICO', knowsLimits:'yes', limits:'25/50', otherUninsured:'no', commercialInsurance:'no', umuim:'unknown', drivingForWork:'no', otherWorking:'no', decPage:'no', insurerContact:'theirs', offer:'yes', offerAmount:'$6,500', injuries:['neck','midback'], care:['pt'], stillTreating:'no', missedWork:'no', mri:'no', represented:'previous', concerns:['settlement','perspective'], firm:'', firstName:'James', lastName:'Okafor', phone:'(602) 555-0164', email:'jokafor@example.com', contactPref:'email', language:'en' },
+      { utm_source:'facebook', utm_medium:'paid_social', utm_campaign:'AZ_Broad_Test', adset_id:'23850612', ad_id:'23850640', placement:'facebook_feed' }),
+    L('L-2407', 98, 'New', { role:'driver', date:'2026-09-02', state:'Florida', zip:'33606', vehicles:'2', police:'yes', rideshare:'no', commercialVehicle:'no', fault:'other', collision:['rear'], citation:'other', witnesses:'yes', media:'no', knowsInsurer:'yes', insurer:'State Farm', knowsLimits:'no', limits:'', otherUninsured:'no', commercialInsurance:'no', umuim:'yes', drivingForWork:'no', otherWorking:'no', decPage:'unknown', insurerContact:'both', offer:'no', injuries:['head','neck'], care:['er','specialist','ct'], stillTreating:'yes', missedWork:'yes', mri:'obtain', represented:'yes', concerns:['changing','progress','medical'], firm:'', firstName:'Karen', lastName:'Whitfield', phone:'(813) 555-0119', email:'kwhitfield@example.com', contactPref:'call', language:'en' },
+      { utm_source:'facebook', utm_medium:'paid_social', utm_campaign:'FL_Represented_Angle', adset_id:'23850501', ad_id:'23850533', placement:'facebook_feed' }),
+    L('L-2402', 150, 'Consultation Requested', { role:'driver', date:'2026-05-18', state:'Nevada', zip:'89102', vehicles:'2', police:'yes', rideshare:'no', commercialVehicle:'yes', fault:'other', collision:['lane'], citation:'other', witnesses:'yes', media:'yes', knowsInsurer:'yes', insurer:'Great West Casualty', knowsLimits:'yes', limits:'1,000,000 CSL', otherUninsured:'no', commercialInsurance:'yes', umuim:'yes', drivingForWork:'yes', otherWorking:'yes', decPage:'yes', insurerContact:'both', offer:'no', injuries:['lowback'], care:['ambulance','er','specialist','injections','surgeryRec','surgeryDone'], stillTreating:'yes', missedWork:'yes', mri:'report', represented:'no', concerns:[], firm:'', firstName:'Roberto', lastName:'Salas', phone:'(702) 555-0152', email:'rsalas@example.com', contactPref:'call', language:'es' },
+      { utm_source:'instagram', utm_medium:'paid_social', utm_campaign:'NV_Commercial_Test', adset_id:'23850410', ad_id:'23850422', placement:'instagram_feed' },
+      { assignedTo:'a9', documents:{ police:['LVMPD_report.pdf'], mri:['Lumbar_MRI_report.pdf'], surgery:['Neurosurgery_consult.pdf'], insurance:['Claim_ack_letter.pdf'] } }),
+  ];
+}
+</script>
+<script>
+/* =====================================================================
+   ILLUSTRATIONS — stand-ins for licensed photography.
+   Replace heroArt() with a cinematic photo (night city driving, soft light trails)
+   as an optimised AVIF/WebP via next/image; keep the caption overlay.
+   ===================================================================== */
+function seeded(n){ let s = n; return () => (s = (s * 16807) % 2147483647) / 2147483647; }
+
+function heroArt(){
+  const tree = (x,y,sc,c) => `<g transform="translate(${x} ${y}) scale(${sc})"><rect x="-1.4" y="2" width="2.8" height="15" fill="#6E6A4E"/><ellipse cx="0" cy="-6" rx="10" ry="15" fill="${c}"/><ellipse cx="-3" cy="-9" rx="5" ry="8" fill="#FFF3D6" opacity=".18"/></g>`;
+  const trees = [[150,522,.7],[112,548,1],[60,590,1.45],[222,500,.5],[262,490,.38],[438,500,.42],[476,526,.75],[530,566,1.15],[590,620,1.7]].map(([x,y,s],i) => tree(x,y,s, i%2 ? '#7F8B66' : '#909B73')).join('');
+  return `<svg viewBox="0 0 600 760" preserveAspectRatio="xMidYMid slice" role="img" aria-label="A quiet country road in warm morning light">
+  <defs>
+    <linearGradient id="sky2" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="#EAE2D2"/><stop offset=".35" stop-color="#F3E1C2"/><stop offset=".55" stop-color="#F3CD9C"/><stop offset=".62" stop-color="#EFC28C"/></linearGradient>
+    <radialGradient id="sun2" cx=".62" cy=".56" r=".5"><stop offset="0" stop-color="#FFF7E4"/><stop offset=".16" stop-color="#FCE6BB" stop-opacity=".9"/><stop offset=".5" stop-color="#F4C98E" stop-opacity=".3"/><stop offset="1" stop-color="#F4C98E" stop-opacity="0"/></radialGradient>
+    <linearGradient id="road2" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="#C9B797"/><stop offset="1" stop-color="#857A68"/></linearGradient>
+    <linearGradient id="haze2" x1="0" y1="0" x2="0" y2="1"><stop offset=".5" stop-color="#FFF6E6" stop-opacity="0"/><stop offset=".62" stop-color="#FFF6E6" stop-opacity=".35"/><stop offset=".8" stop-color="#FFF6E6" stop-opacity="0"/></linearGradient>
+    <filter id="soft2" x="-50%" y="-50%" width="200%" height="200%"><feGaussianBlur stdDeviation="6"/></filter>
+  </defs>
+  <rect width="600" height="760" fill="url(#sky2)"/>
+  <rect width="600" height="760" fill="url(#sun2)"/>
+  <g filter="url(#soft2)" fill="#FFFaf0" opacity=".55"><ellipse cx="140" cy="170" rx="90" ry="14"/><ellipse cx="200" cy="190" rx="60" ry="10"/><ellipse cx="470" cy="250" rx="80" ry="12"/></g>
+  <circle cx="372" cy="424" r="30" fill="#FFF9EC"/>
+  <path d="M0 444 C 80 414, 160 424, 230 436 S 380 408, 470 424 S 560 434, 600 420 V760 H0Z" fill="#DCC7A2"/>
+  <path d="M0 472 C 90 446, 180 456, 280 470 S 450 450, 600 464 V760 H0Z" fill="#BDBC92"/>
+  <path d="M0 506 C 120 488, 260 498, 360 494 S 520 486, 600 500 V760 H0Z" fill="#A7AA80"/>
+  <path d="M0 600 C 140 582, 250 590, 330 600 S 520 592, 600 612 V760H0Z" fill="#949B74"/>
+  <path d="M347 474 C 342 520, 304 562, 254 612 C 204 662, 152 712, 118 760 L 476 760 C 436 700, 386 640, 374 590 C 364 548, 356 508, 353 474 Z" fill="url(#road2)"/>
+  <path d="M350 478 C 348 530, 326 580, 308 622 C 292 664, 292 712, 296 760" stroke="#FBF0D8" stroke-width="2.4" stroke-dasharray="10 13" fill="none" opacity=".9"/>
+  ${trees}
+  <rect width="600" height="760" fill="url(#haze2)"/>
+</svg>`;
+}
+
+function spineArt(){
+  let v = '', lines = '';
+  for (let y = 30; y < 500; y += 14) lines += `<line x1="0" x2="400" y1="${y}" y2="${y}" stroke="#9A7A45" stroke-opacity=".05"/>`;
+  const n = 9;
+  for (let k = 0; k < n; k++){
+    const t = k/(n-1), y = 58 + t*372, x = 190 + Math.sin(t*Math.PI*1.15 - .4)*26, rot = Math.cos(t*Math.PI*1.15 - .4)*7, w = 62 + t*20, h = 28 + t*8;
+    v += `<g transform="translate(${x.toFixed(1)} ${y.toFixed(1)}) rotate(${rot.toFixed(1)})">
+      <rect x="${-w/2}" y="${-h/2}" width="${w}" height="${h}" rx="7" fill="#9A7A45" fill-opacity=".06" stroke="#9A7A45" stroke-opacity=".75" stroke-width="1"/>
+      <path d="M${w/2} ${-h/6} L${w/2+26} ${-2} L${w/2+44} ${h/4} L${w/2+22} ${h/3} Z" fill="none" stroke="#9A7A45" stroke-opacity=".45"/>
+      ${k < n-1 ? `<path d="M${-w/2+6} ${h/2+7} Q 0 ${h/2+11} ${w/2-6} ${h/2+7}" fill="none" stroke="#1E3530" stroke-opacity="${k===6?'.95':'.35'}" stroke-width="${k===6?1.6:1}"/>` : ''}
+    </g>`;
+  }
+  return `<svg viewBox="0 0 400 500" preserveAspectRatio="xMidYMid slice" role="img" aria-label="Line illustration of a lumbar spine, in the style of an MRI side view">
+    <rect width="400" height="500" fill="#EDE3D1"/>${lines}
+    <path d="M150 20 C 118 170, 124 330, 156 490" stroke="#9A7A45" stroke-opacity=".12" fill="none"/>
+    <path d="M292 20 C 318 170, 314 330, 290 490" stroke="#9A7A45" stroke-opacity=".12" fill="none"/>
+    ${v}
+    <circle cx="209" cy="362" r="44" fill="none" stroke="#1E3530" stroke-opacity=".7" stroke-dasharray="2 4"/>
+    <path d="M250 346 L318 306" stroke="#1E3530" stroke-opacity=".6"/>
+    <text x="322" y="302" fill="#1E3530" font-family="Newsreader, Georgia, serif" font-style="italic" font-size="17" opacity=".9">L4–L5</text>
+  </svg>`;
+}
+
+const brandMark = `<svg class="brand-mark" viewBox="0 0 24 24" aria-hidden="true"><circle cx="9.5" cy="12" r="7.5" fill="none" stroke="var(--gold)" stroke-width="1.2"/><circle cx="14.5" cy="12" r="7.5" fill="none" stroke="currentColor" stroke-width="1.2"/></svg>`;
+const phoneIcon = `<svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.5" aria-hidden="true"><path d="M5 3h4l2 5-2.5 1.5a11 11 0 0 0 6 6L16 13l5 2v4a2 2 0 0 1-2 2A17 17 0 0 1 3 5a2 2 0 0 1 2-2z"/></svg>`;
+const lockIcon = `<svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.5" aria-hidden="true" style="flex:0 0 16px;margin-top:2px"><rect x="4" y="10" width="16" height="11" rx="2"/><path d="M8 10V7a4 4 0 0 1 8 0v3"/></svg>`;
+
+/* =====================================================================
+   CONTENT
+   ===================================================================== */
+const CONCERNS = ["I'm not getting updates","I'm unsure how liability is being handled","I don't understand the insurance coverage","My medical treatment has changed","Surgery or injections have been recommended","I have questions about settlement discussions","I'm considering another perspective","I simply want to understand my options"];
+
+const STEPS = [
+  ['Share what happened','A short, private questionnaire about the accident, insurance, injuries and treatment. Most people finish in about five minutes.'],
+  ['Our team reviews it','A person on our team reads every submission. We may call or email to clarify details or to ask for documents that would help.'],
+  ['We look for the right fit','If appropriate, we identify an attorney in our network whose experience aligns with your case. You will know who that attorney is before any consultation.'],
+  ['The attorney decides independently','Participating attorneys are independent. Each one decides for themselves whether they can offer a consultation or representation.'],
+];
+
+const CASES = [
+  ['Rear-end and intersection collisions','Common crashes that can still involve disputed accounts, delayed symptoms and questions about who pays.'],
+  ['Disputed fault and multi-vehicle crashes','When the police report is unclear, the other driver tells a different story, or several vehicles share responsibility.'],
+  ['Commercial trucks and work vehicles','Crashes involving delivery vans, box trucks, semis and drivers who were on the job, where additional policies may apply.'],
+  ['Uber, Lyft and rideshare accidents','Whether you were a passenger, another driver or a pedestrian, rideshare coverage depends on what the driver was doing at the time.'],
+  ['Uninsured and underinsured drivers','When the other driver had little or no insurance, your own policy may matter more than you expect.'],
+  ['Passenger and pedestrian injuries','People who were not driving often have claims against more than one policy.'],
+  ['Spinal injuries, surgery and head injuries','Disc injuries confirmed by MRI, injections, surgical recommendations, fractures and concussion.'],
+];
+
+const COUNSEL = [
+  ['Serious injury counsel','Experience with significant orthopedic and spinal injuries, surgical recommendations and substantial medical treatment.'],
+  ['Complex liability counsel','Experience with disputed fault, multi-vehicle crashes, commercial vehicles and complicated accident investigations.'],
+  ['Insurance coverage counsel','Experience with uninsured and underinsured motorist claims, coverage disputes and complex policy questions.'],
+  ['Litigation and trial counsel','Attorneys experienced in litigating personal-injury cases when a matter cannot be resolved before a lawsuit is filed.'],
+];
+
+const FAQS = [
+  ['Can I request a second opinion if I already have an attorney?','Yes. Many people who contact us are already represented. We can review your information and, if appropriate, connect you with an independent attorney for a second perspective. Whether you make any change to your representation is entirely your decision.'],
+  ['Does submitting this form create an attorney-client relationship?',`No. ${COMPLIANCE.notLawFirm} ${COMPLIANCE.noRelationship} A relationship with an attorney begins only if you and that attorney both agree to it, usually in writing.`],
+  ['Will my current lawyer be contacted?','No. We do not contact your current attorney. Sharing their name or firm is optional.'],
+  ["What if I don't know the insurance policy limits?","That's common. Most people don't know the limits on the other driver's policy, or what their own declaration page says. Answer what you can. “I don't know” is a perfectly good answer, and our team can tell you what may be useful to find."],
+  ['What documents should I send?',"Whatever you have: the police report, photos, insurance cards or your declaration page, MRI reports, medical records, and any settlement offers in writing. You don't need everything to start, and you don't need to send imaging files."],
+  ["What if I haven't had an MRI?","You can still request a review. Tell us about the care you've received so far. We don't give medical advice; whether imaging is appropriate is a question for your doctor."],
+  ['How do you determine which attorney may fit my case?',"Our team looks at the specifics, including liability, insurance coverage, injuries and treatment, location and language, and compares them with the experience of attorneys in our network. Not every case is matched, and every attorney decides independently whether to offer a consultation."],
+  ['Is the case review free?','Yes. There is no cost to submit a case for review. Any fee arrangement for legal services would be between you and the attorney, and that attorney would explain it before you agree to anything.'],
+  ['Does my immigration status matter?','No. You can request a review regardless of immigration status, and we don’t ask about it.'],
+  ['What does an attorney cost?','Network attorneys generally work on a contingency fee, which means no attorney fee unless there’s a recovery. The attorney will explain their fee, including any alternative arrangement, before you agree to anything.'],
+  ['Will every case be accepted?','No. Some cases won\u2019t be a fit for the attorneys in our network, and each attorney makes their own decision. We aim to let you know either way.'],
+];
+
+/* =====================================================================
+   LAYOUT PIECES
+   ===================================================================== */
+const NAV = [['#/how-it-works','How it works'],['#/represented','Already represented'],['#/network','Participating attorneys'],['#/faq','FAQ']];
+
+function header(active){
+  return `<header class="site-header" id="siteHeader"><div class="wrap nav">
+    <a class="brand" href="#/" aria-label="${CONFIG.brand}, home">${brandMark}${CONFIG.brand}</a>
+    <ul class="nav-links">${NAV.map(([h,t]) => `<li><a href="${h}" ${active===h?'aria-current="page"':''}>${t}</a></li>`).join('')}</ul>
+    <div class="nav-right">
+      <a class="nav-phone" href="${CONFIG.phoneHref}">${CONFIG.phoneDisplay}</a>
+      <a class="btn btn-primary nav-cta" href="#/review" data-start>Get a second opinion</a>
+      <button class="menu-btn" id="menuBtn" aria-label="Open menu" aria-expanded="false" aria-controls="mobileMenu"><span></span></button>
+    </div></div></header>
+  <div class="mobile-menu" id="mobileMenu" aria-hidden="true">
+    <div class="nav" style="height:auto"><a class="brand" href="#/">${brandMark}${CONFIG.brand}</a>
+    <button class="menu-btn" id="menuClose" aria-label="Close menu"><span style="box-shadow:none;transform:rotate(45deg)"></span></button></div>
+    <nav>${[['#/','Home'],...NAV,['#/cases','Case types'],['#/contact','Contact']].map(([h,t]) => `<a href="${h}">${t}</a>`).join('')}</nav>
+    <div class="mm-foot"><a class="btn btn-primary" href="#/review" data-start>Get a second opinion</a><a class="btn btn-ghost" href="${CONFIG.phoneHref}">${phoneIcon} Call ${CONFIG.phoneDisplay}</a></div>
+  </div>`;
+}
+
+function footer(){
+  return `<footer class="site-footer"><div class="wrap">
+    <div class="foot-grid">
+      <div><a class="brand" href="#/">${brandMark}${CONFIG.brand}</a>
+        <p style="margin-top:18px;max-width:26em;color:#B9B0A1">A free, no-obligation way for people with questions about an auto accident case to reach independent participating attorneys.</p></div>
+      <ul class="foot-links"><li><a href="#/review">Get a second opinion</a></li><li><a href="#/represented">Already have an attorney?</a></li><li><a href="#/how-it-works">How it works</a></li><li><a href="#/cases">Case types</a></li><li><a href="#/network">Participating attorneys</a></li><li><a href="#/faq">FAQ</a></li></ul>
+      <ul class="foot-links"><li><a href="${CONFIG.phoneHref}">${CONFIG.phoneDisplay}</a></li><li><a href="mailto:${CONFIG.email}">${CONFIG.email}</a></li><li><a href="#/contact">Contact</a></li><li><a href="#/privacy">Privacy policy</a></li><li><a href="#/terms">Terms and disclaimer</a></li></ul>
+    </div>
+    <div class="disclosures" id="disclosures">
+      <p style="margin:0">${COMPLIANCE.notLawFirm} ${COMPLIANCE.noRelationship}</p>
+      <p style="margin:0">${COMPLIANCE.independent} ${COMPLIANCE.disclosedFirst}</p>
+      <p style="margin:0">${COMPLIANCE.noGuarantee} ${COMPLIANCE.free}</p>
+      <p style="margin:0">${COMPLIANCE.njAd}</p>
+      <p style="margin:0">${COMPLIANCE.jurisdictionPending}</p>
+      <p style="margin:0">© 2026 ${CONFIG.legalName}</p>
+    </div></div></footer>`;
+}
+
+const stickyCta = () => `<div class="sticky-cta" id="stickyCta"><a class="btn btn-primary" href="#/review" data-start>Get a second opinion</a><a class="btn btn-ghost call" href="${CONFIG.phoneHref}" aria-label="Call ${CONFIG.phoneDisplay}">${phoneIcon}</a></div>`;
+
+/* =====================================================================
+   SECTIONS
+   ===================================================================== */
+function heroSection(){
+  return `<section class="hero"><div class="wrap hero-grid">
+    <div>
+      <h1 class="hero-rise">Your case deserves another look.</h1>
+      <p class="lede hero-rise r2">Questions about fault, insurance coverage, your injuries or how your case is progressing? Submit your information for a private review. If it’s a fit, we’ll help connect you with an attorney whose experience matches your situation.</p>
+      <div class="hero-ctas hero-rise r3" id="heroCtas">
+        <a class="btn btn-primary" href="#/review" data-start>Get a second opinion</a>
+        <a class="btn btn-ghost" href="#/represented">Already have an attorney?</a>
+      </div>
+      <p class="small hero-note hero-rise r4">Free to submit. About five minutes. ${COMPLIANCE.heroShort}</p>
+    </div>
+    <figure class="hero-visual" style="margin-top:0;margin-bottom:0">${heroArt()}<figcaption class="hero-caption">Serious cases deserve careful review.</figcaption></figure>
+  </div></section>`;
+}
+
+function introSection(){
+  return `<section class="section"><div class="wrap">
+    <p class="statement reveal">Auto accident cases often turn on details that aren’t obvious at first. We look at those details carefully, then look for counsel whose experience fits.</p>
+    <div class="three reveal">
+      <div><h3>Fault</h3><p>A disputed account, several vehicles, a lane change no one agrees on. How liability is understood shapes everything that follows.</p></div>
+      <div><h3>Coverage</h3><p>The other driver’s policy, your own uninsured motorist coverage, commercial and rideshare policies. Most people don’t know what applies, and that’s expected.</p></div>
+      <div><h3>Medical picture</h3><p>MRI findings, injections, a surgical recommendation. When treatment changes, a case can look very different than it did at the start.</p></div>
+    </div></div></section>`;
+}
+
+function representedBand(){
+  return `<section class="section band"><div class="wrap band-grid">
+    <div class="reveal">
+      <p class="kicker">Already represented</p>
+      <h2>Having an attorney doesn’t mean you can’t have questions.</h2>
+      <p class="lede" style="margin-top:26px">Many people who request a review already have counsel. An independent second perspective can help you understand where things stand.</p>
+      <div class="band-assure"><span>We never contact your current attorney.</span><span>We won’t tell you to change representation.</span><span>Any decision stays yours.</span></div>
+      <a class="btn btn-light" style="margin-top:34px" href="#/review/represented" data-start>Request an independent review</a>
+    </div>
+    <ul class="concerns reveal">${CONCERNS.map(c => `<li>${c}</li>`).join('')}</ul>
+  </div></section>`;
+}
+
+function stepsSection(alt=true, head=true){
+  return `<section class="section ${alt?'alt':''}"><div class="wrap">
+    ${head ? `<div class="section-head reveal"><h2>How a case review works</h2><p class="lede">Every submission is read by a person. Nothing is sent to a lawyer automatically, and nothing is shared with your current attorney.</p></div>` : ''}
+    <ol class="steps reveal">${STEPS.map(([t,d]) => `<li><h3>${t}</h3><p>${d}</p></li>`).join('')}</ol>
+  </div></section>`;
+}
+
+function medicalSection(){
+  return `<section class="section"><div class="wrap split">
+    <figure class="plate reveal" style="margin:0">${spineArt()}<figcaption>Illustration. Imaging and treatment records often change how a case is understood.</figcaption></figure>
+    <div class="reveal">
+      <h2>Serious injuries deserve a careful review.</h2>
+      <p class="lede" style="margin-top:26px">When an MRI shows a disc injury, when injections haven’t helped, or when surgery has been recommended, the questions change. So does the kind of experience that matters.</p>
+      <p style="color:var(--ink-2);max-width:34em">You can describe your treatment in a few taps and send the MRI report when you have it. There’s no need to send imaging files.</p>
+      <a class="btn btn-primary" style="margin-top:14px" href="#/review" data-start>Start your case review</a>
+    </div></div></section>`;
+}
+
+function casesSection(alt=true, head=true){
+  return `<section class="section ${alt?'alt':''}"><div class="wrap">
+    ${head ? `<div class="section-head reveal"><h2>Auto accident cases</h2><p class="lede">If your situation isn’t listed, you can still submit it.</p></div>` : ''}
+    <ul class="caselist reveal">${CASES.map(([t,d]) => `<li><strong>${t}</strong><span>${d}</span></li>`).join('')}</ul>
+  </div></section>`;
+}
+
+function networkSection(head=true){
+  return `<section class="section"><div class="wrap">
+    ${head ? `<div class="section-head reveal"><h2>A network built for different cases</h2><p class="lede">We work with a carefully selected group of independent personal-injury attorneys. Rather than sending every case to everyone, we look at what a specific case involves and who has relevant experience.</p></div>` : ''}
+    <div class="counsel reveal">${COUNSEL.map(([t,d]) => `<article><h3>${t}</h3><p>${d}</p></article>`).join('')}</div>
+    <p class="small footnote">These categories describe areas of experience across the network. Not every attorney handles every type of case. ${COMPLIANCE.disclosedFirst}</p>
+  </div></section>`;
+}
+
+function faqSection(items = FAQS, alt=true, head=true, more=false){
+  return `<section class="section ${alt?'alt':''}" id="faq"><div class="wrap">
+    ${head ? `<div class="section-head reveal"><h2>Questions people ask</h2><p class="lede">Straight answers about how the review works and what it does and doesn’t do.</p></div>` : ''}
+    <div class="faq reveal">${items.map(([q,a]) => `<details><summary>${q}</summary><div class="a">${a}</div></details>`).join('')}</div>
+    ${more ? `<p style="margin-top:32px"><a class="link" href="#/faq">Read all questions</a></p>` : ''}
+  </div></section>`;
+}
+
+function closingSection(){
+  return `<section class="section closing"><div class="wrap">
+    <h2 class="reveal">If you have questions about your case, it’s reasonable to ask them.</h2>
+    <div class="hero-ctas reveal"><a class="btn btn-primary" href="#/review" data-start>Get a second opinion</a><a class="btn btn-ghost" href="${CONFIG.phoneHref}">${phoneIcon} ${CONFIG.phoneDisplay}</a></div>
+    <p class="small" style="margin-top:20px">${COMPLIANCE.free} ${COMPLIANCE.noRelationship}</p>
+  </div></section>`;
+}
+
+const pageHead = (h, lede) => `<section class="page-head"><div class="wrap"><h1 class="hero-rise">${h}</h1>${lede ? `<p class="lede hero-rise r2">${lede}</p>` : ''}</div></section><div class="wrap"><hr class="rule"></div>`;
+
+/* =====================================================================
+   PAGES
+   ===================================================================== */
+const PAGES = {
+  '#/': () => heroSection() + introSection() + representedBand() + stepsSection() + medicalSection() + casesSection() + networkSection() + faqSection(FAQS.slice(0,5), true, true, true) + closingSection(),
+
+  '#/represented': () => pageHead('Having an attorney doesn’t mean you can’t have questions.', 'A second perspective from an independent attorney can help you understand where your case stands. It doesn’t require changing anything.')
+    + `<section class="section" style="padding-top:clamp(56px,8vw,96px)"><div class="wrap band-grid">
+        <div class="reveal"><h2 style="font-size:clamp(1.9rem,3.6vw,2.6rem)">You might be wondering</h2><p class="lede" style="margin-top:18px">These are the questions we hear most often from people who already have a lawyer.</p></div>
+        <ul class="concerns reveal" style="color:var(--ink)">${CONCERNS.map(c => `<li style="border-bottom-color:var(--line)">${c}</li>`).join('')}</ul></div></section>
+      <section class="section alt"><div class="wrap"><div class="three" style="margin-top:0">
+        <div class="reveal"><h3>What it is</h3><p>A chance to share your information with an independent participating attorney who may offer their own view.</p></div>
+        <div class="reveal"><h3>What it isn’t</h3><p>We don’t contact your current attorney, we don’t evaluate their work, and we won’t tell you to change representation.</p></div>
+        <div class="reveal"><h3>What stays yours</h3><p>Every decision about your case. Sharing your attorney’s name is optional, and you can stop at any point.</p></div>
+      </div><a class="btn btn-primary reveal" style="margin-top:56px" href="#/review/represented" data-start>Request an independent review</a></div></section>`
+    + faqSection([FAQS[0],FAQS[2],FAQS[1],FAQS[7]], false),
+
+  '#/how-it-works': () => pageHead('How it works', 'A private questionnaire, a careful human review, and, when it fits, an introduction to an independent attorney whose experience matches your case.')
+    + stepsSection(false, false)
+    + `<section class="section alt"><div class="wrap split" style="align-items:start">
+        <div class="reveal"><h2>What helps us review your case</h2><p class="lede" style="margin-top:22px">Don’t have everything? That’s okay. Send what you have, and our team can tell you what may be helpful next.</p></div>
+        <ul class="caselist reveal">${DOC_TYPES.slice(0,9).map(([,t]) => `<li><strong style="font-size:1.3rem">${t}</strong></li>`).join('')}</ul></div></section>`
+    + faqSection([FAQS[1],FAQS[4],FAQS[6],FAQS[8]], false),
+
+  '#/cases': () => pageHead('Auto accident cases', 'The details of a crash, the insurance involved and the injuries that follow all shape a case. These are the situations we see most.') + casesSection(false, false) + closingSection(),
+
+  '#/network': () => pageHead('A network built for different cases', 'Eight independent personal-injury attorney groups, with more than 50 attorneys and 15+ offices across New Jersey and New York, each with their own areas of experience. We don’t publish a directory, and we don’t send your case to everyone.')
+    + networkSection(false)
+    + `<section class="section alt"><div class="wrap split" style="align-items:start">
+        <h2 class="reveal">How matching works</h2>
+        <div class="reveal"><p class="lede">Our team reads your submission and considers the facts that matter most: how fault is likely to be viewed, which insurance may apply, your injuries and treatment, where you live and the language you prefer.</p>
+        <p style="color:var(--ink-2)">We then compare those facts with the experience of attorneys in the network. If there’s a fit, we’ll tell you who the attorney is before any consultation. The attorney decides independently whether they can help. If there isn’t a fit, we’ll aim to tell you that too.</p></div></div></section>`
+    + closingSection(),
+
+  '#/faq': () => pageHead('Frequently asked questions') + faqSection(FAQS, false, false) + closingSection(),
+
+  '#/contact': () => pageHead('Contact', 'The fastest way to start is the case review. If you’d rather talk first, we’re here.')
+    + `<section class="section" style="padding-top:clamp(48px,7vw,88px)"><div class="wrap contact-grid">
+        <div class="contact-ways reveal">
+          <a href="${CONFIG.phoneHref}"><span>Call</span><strong>${CONFIG.phoneDisplay}</strong></a>
+          <a href="mailto:${CONFIG.email}"><span>Email</span><strong style="font-size:1.3rem">${CONFIG.email}</strong></a>
+          <div><span>Hours</span><p style="margin:4px 0 0">${CONFIG.hours}</p></div>
+        </div>
+        <div class="reveal"><h2 style="font-size:clamp(1.9rem,3.6vw,2.6rem)">Please don’t email medical records.</h2>
+          <p class="lede" style="margin-top:18px">After you submit a case review, we’ll give you a secure way to send your police report, MRI report and other documents.</p>
+          <a class="btn btn-primary" href="#/review" data-start style="margin-top:10px">Get a second opinion</a></div>
+      </div></section>`,
+
+  '#/privacy': () => pageHead('Privacy policy') + legalPlaceholder(['Information we collect','How we use it','Health and insurance information','Calls and email','Who we share information with','How information is protected and retained','Your choices and rights','Contact']),
+  '#/terms': () => pageHead('Terms and disclaimer') + legalPlaceholder(['Not a law firm','No attorney-client relationship','Independent attorneys','No guarantee of results','Attorney advertising and referral disclosures','Use of this website','Contact']),
+};
+
+function legalPlaceholder(heads){
+  return `<section class="section legal" style="padding-top:48px"><div class="wrap">
+    <p class="pending">Placeholder. Final language must be prepared by counsel, including state-specific attorney-advertising, referral-service, health-privacy and consumer-communication requirements.</p>
+    ${heads.map(h => `<h2>${h}</h2><p>[To be completed after legal review.]</p>`).join('')}
+    <h2>Current disclosures used on this site</h2><p>${COMPLIANCE.notLawFirm} ${COMPLIANCE.noRelationship} ${COMPLIANCE.independent} ${COMPLIANCE.noGuarantee}</p>
+  </div></section>`;
+}
+</script>
+<style>
+.steps.v{grid-template-columns:1fr!important; gap:0!important}
+.steps.v li{grid-template-columns:52px 1fr!important; padding:22px 0!important}
+.steps.v li::before{font-size:2.2rem!important; margin:0!important; grid-row:span 2!important}
+
+/* ---------- Cinematic hero ---------- */
+.hero2{position:relative; background:#0D1411; color:#F1EADC; overflow:hidden; margin-top:-73px}
+.hero2-art{position:absolute; inset:0}
+.hero2-art svg{width:100%; height:100%}
+.hero2-shade{position:absolute; inset:0; background:linear-gradient(180deg,rgba(9,13,11,.55) 0%,rgba(9,13,11,.2) 30%,rgba(9,12,10,.72) 60%,rgba(9,12,10,.9) 100%)}
+.hero2-inner{position:relative; min-height:100svh; display:flex; align-items:flex-end; padding-top:120px; padding-bottom:clamp(32px,6vw,72px)}
+.hero2-copy{max-width:640px}
+.hero2 h1{color:#F4EEE2; font-size:clamp(2.9rem,8.6vw,6.2rem)}
+.hero2 .lede{color:rgba(241,234,220,.8); margin-top:18px; max-width:30em}
+.qs{margin-top:30px}
+.qs-q{margin:0 0 12px; font-size:1rem; color:rgba(241,234,220,.82)}
+.qs-q strong{color:#F4EEE2; font-weight:500}
+.qs-btns{display:grid; grid-template-columns:repeat(3,1fr); gap:8px; max-width:520px}
+.qs-btns a{min-height:62px; display:grid; place-items:center; background:rgba(246,241,231,.97); color:#1D1B18; text-decoration:none; font-weight:500; border-radius:12px; transition:transform .25s var(--ease), background .25s}
+.qs-btns a:hover{background:#fff; transform:translateY(-2px)}
+.qs-btns a:active{transform:scale(.98)}
+.hero2-alt{display:inline-block; margin-top:20px; color:#F1EADC; text-decoration:underline; text-decoration-color:var(--gold); text-underline-offset:.3em; text-decoration-thickness:1px; min-height:44px; line-height:44px}
+.hero2 .small{color:rgba(241,234,220,.6); margin-top:6px; max-width:36em}
+@media (min-width:960px){
+  .hero2-art{left:30%}
+  .hero2-shade{background:linear-gradient(90deg,#0D1411 0%,#0D1411 30%,rgba(13,20,17,.7) 46%,rgba(13,20,17,.1) 75%), linear-gradient(0deg,rgba(9,12,10,.25),transparent 35%)}
+  .hero2-inner{align-items:center; min-height:min(100svh,920px); padding-top:140px}
+}
+.site-header.on-dark:not(.scrolled) .brand,.site-header.on-dark:not(.scrolled) .nav-links a,.site-header.on-dark:not(.scrolled) .nav-phone{color:#F1EADC}
+.site-header.on-dark:not(.scrolled) .menu-btn{border-color:rgba(241,234,220,.35)}
+.site-header.on-dark:not(.scrolled) .menu-btn span{background:#F1EADC; box-shadow:0 5px 0 #F1EADC}
+.site-header.on-dark:not(.scrolled) .nav-cta{background:#F1EADC; color:#1D1B18}
+
+/* ---------- Trust strip ---------- */
+.trust{background:var(--bg-alt); border-bottom:1px solid var(--line-soft)}
+.trust-row{display:grid; gap:20px; padding-top:30px; padding-bottom:30px}
+.trust-row > div{display:flex; gap:14px; align-items:center}
+.trust-ic{flex:0 0 44px; height:44px; border-radius:50%; border:1px solid var(--gold); display:grid; place-items:center; color:var(--gold-ink)}
+.trust-row strong{display:block; font-family:var(--serif); font-weight:400; font-size:1.2rem; line-height:1.2}
+.trust-row span{font-size:.92rem; color:var(--ink-2)}
+@media (min-width:860px){ .trust-row{grid-template-columns:repeat(3,1fr); gap:40px; padding-top:36px; padding-bottom:36px} }
+
+/* ---------- Phone showcase ---------- */
+.how{display:grid; gap:48px; align-items:center}
+@media (min-width:960px){ .how{grid-template-columns:minmax(0,5fr) minmax(0,6fr); gap:96px} }
+.phone-wrap{position:relative; display:grid; place-items:center; padding:20px 0 40px}
+.phone-wrap::before{content:""; position:absolute; width:86%; aspect-ratio:1; border-radius:50%; background:radial-gradient(circle,color-mix(in srgb,var(--gold) 38%,transparent),transparent 68%)}
+.phone{position:relative; width:min(300px,68vw); border-radius:46px; background:#1B1916; padding:11px; box-shadow:0 60px 90px -45px rgba(40,28,10,.6); transform:rotate(-3deg)}
+.screen{position:relative; background:#F5EFE4; color:#1D1B18; border-radius:36px; padding:54px 20px 26px; min-height:520px; font-family:var(--sans)}
+.screen::before{content:""; position:absolute; top:13px; left:50%; width:84px; height:24px; border-radius:14px; background:#1B1916; transform:translateX(-50%)}
+.ph-bar{height:3px; background:#E1D6C3; border-radius:2px; overflow:hidden; margin-bottom:26px}
+.ph-bar i{display:block; height:100%; width:50%; background:#1D1B18}
+.ph-q{font-family:var(--serif); font-weight:300; font-size:1.65rem; line-height:1.08; letter-spacing:-.02em; margin:0 0 8px}
+.ph-l{font-size:.8rem; color:#7A7267; margin:0 0 18px}
+.ph-opt{display:flex; align-items:center; gap:10px; padding:13px 14px; margin-bottom:8px; border:1px solid #D8CDBA; border-radius:11px; background:#FBF8F2; font-size:.86rem}
+.ph-opt::before{content:""; flex:0 0 14px; height:14px; border-radius:50%; border:1px solid #7A7267}
+.ph-opt.on{border-color:#1D1B18; box-shadow:inset 0 0 0 1px #1D1B18; background:#F1E6D2}
+.ph-opt.on::before{background:#1D1B18; border-color:#1D1B18; box-shadow:inset 0 0 0 3px #F1E6D2}
+.ph-note{position:absolute; right:max(0px,calc(50% - 230px)); bottom:18px; width:210px; background:var(--surface); border:1px solid var(--line); border-radius:14px; padding:14px 16px; box-shadow:0 24px 40px -24px rgba(40,28,10,.45); font-size:.84rem; line-height:1.4; color:var(--ink-2); transform:rotate(2deg)}
+.ph-note b{display:flex; gap:8px; align-items:center; color:var(--ink); font-weight:600; margin-bottom:4px}
+.ph-note b i{width:18px; height:18px; border-radius:50%; background:var(--ok); display:grid; place-items:center}
+@media (max-width:520px){ .ph-note{right:4px; bottom:6px; width:190px} }
+
+/* ---------- Closing with art ---------- */
+.closing2{position:relative; background:#0D1411; color:#F1EADC; overflow:hidden}
+.closing2 .hero2-art{left:0}
+.closing2 .shade{position:absolute; inset:0; background:linear-gradient(180deg,rgba(9,13,11,.82),rgba(9,13,11,.62) 50%,rgba(9,13,11,.9))}
+.closing2-inner{position:relative; padding-top:clamp(96px,14vw,184px); padding-bottom:clamp(96px,14vw,184px)}
+.closing2 h2{color:#F4EEE2; max-width:13em}
+.closing2 .hero-ctas .btn-ghost{color:#F1EADC; border-color:rgba(241,234,220,.35)}
+.closing2 .small{color:rgba(241,234,220,.6)}
+
+/* ---------- Funnel progress ---------- */
+.pbar{height:3px; background:var(--line-soft); border-radius:2px; overflow:hidden; margin-bottom:14px}
+.pbar i{display:block; height:100%; background:var(--ink); transform-origin:left; transform:scaleX(var(--p,0)); transition:transform .6s var(--ease)}
+.f-time{font-size:.88rem; color:var(--ink-3); margin-bottom:14px}
+.boost{margin-top:8px; padding:28px; background:var(--surface); border:1px solid var(--line); border-radius:16px}
+.boost h3{font-size:1.6rem}
+.boost p{color:var(--ink-2); margin:10px 0 18px}
+</style>
+<script>
+/* =====================================================================
+   HOME — cinematic hero with one-tap quick start
+   ===================================================================== */
+O.when = [['week','This past week'],['month','Within the last month'],['year','Within the last year'],['older','Over a year ago']];
+O.careQuick = [['er','Emergency room or urgent care'],['pt','Physical therapy or chiropractic'],['mri','MRI'],['injections','Injections'],['surgeryRec','Surgery was recommended'],['surgeryDone','Surgery was performed'],['none','No treatment yet']];
+O.rep3 = [['no','No'],['yes','Yes'],['previous','I did, but not anymore']];
+O.flags = [['police','A police report was made'],['multi','Three or more vehicles'],['rideshare','Uber, Lyft or rideshare'],['commercial','A truck or work vehicle'],['uninsured','The other driver had no insurance']];
+O.mri.push(['had','Yes (details not yet given)']);
+O.care.push(['mri','MRI']);
+
+const ic = {
+  lock:`<svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.4"><rect x="5" y="10.5" width="14" height="10" rx="2"/><path d="M8.5 10.5V7.5a3.5 3.5 0 0 1 7 0v3"/></svg>`,
+  person:`<svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.4"><circle cx="12" cy="8" r="3.5"/><path d="M5 20c1.2-3.6 3.9-5.5 7-5.5s5.8 1.9 7 5.5"/></svg>`,
+  match:`<svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.4"><circle cx="9.5" cy="12" r="6"/><circle cx="14.5" cy="12" r="6"/></svg>`,
+};
+
+function hero2Section(){
+  return `<section class="hero2">
+    <div class="hero2-art" aria-hidden="true">${heroArt()}</div><div class="hero2-shade"></div>
+    <div class="wrap hero2-inner"><div class="hero2-copy">
+      <h1 class="hero-rise">Your case deserves another look.</h1>
+      <p class="lede hero-rise r2">Questions about fault, insurance or your injuries? Get a free, private case review and, if it’s a fit, an attorney whose experience matches your case.</p>
+      <div class="qs hero-rise r3" id="heroCtas">
+        <p class="qs-q"><strong>Start your free review.</strong> You were the…</p>
+        <div class="qs-btns">${O.role.map(([v,l]) => `<a href="#/review" data-role="${v}">${l}</a>`).join('')}</div>
+      </div>
+      <a class="hero2-alt hero-rise r4" href="#/represented">Already have an attorney? You can still ask.</a>
+      <p class="small hero-rise r4">About a minute. ${COMPLIANCE.heroShort}</p>
+    </div></div>
+  </section>`;
+}
+
+let trustStrip = () => `<section class="trust"><div class="wrap trust-row">
+  <div><span class="trust-ic">${ic.lock}</span><p style="margin:0"><strong>Free and private</strong><span>No cost and no obligation.</span></p></div>
+  <div><span class="trust-ic">${ic.person}</span><p style="margin:0"><strong>Read by a person</strong><span>Never sent to lawyers automatically.</span></p></div>
+  <div><span class="trust-ic">${ic.match}</span><p style="margin:0"><strong>Matched to your case</strong><span>Independent attorneys with relevant experience.</span></p></div>
+</div></section>`;
+
+function howSection(){
+  return `<section class="section"><div class="wrap how">
+    <div class="phone-wrap reveal" aria-hidden="true">
+      <div class="phone"><div class="screen">
+        <div class="ph-bar"><i></i></div>
+        <p class="ph-q">Who appears to have caused it?</p><p class="ph-l">Your best guess is fine.</p>
+        <div class="ph-opt on">The other driver</div><div class="ph-opt">I may have been partly responsible</div><div class="ph-opt">Fault is being disputed</div><div class="ph-opt">Several vehicles were involved</div><div class="ph-opt">I’m not sure yet</div>
+      </div></div>
+      <div class="ph-note"><b><i><svg width="10" height="10" viewBox="0 0 24 24" fill="none" stroke="#fff" stroke-width="3"><path d="M5 12.5l4.5 4.5L19 7.5"/></svg></i>Review received</b>A person on our team reads every case.</div>
+    </div>
+    <div class="reveal">
+      <h2>A minute to start. A careful review after.</h2>
+      <p class="lede" style="margin-top:20px">A few taps about the accident, your care and how to reach you. Our team takes it from there.</p>
+      <ol class="steps v" style="margin-top:24px">
+        <li><h3>Answer a few questions</h3><p>No long forms. “Not sure” is always an option.</p></li>
+        <li><h3>Our team reviews it</h3><p>We may call or email to clarify details or ask for documents.</p></li>
+        <li><h3>We look for the right attorney</h3><p>If there’s a fit, we tell you who it is first. The attorney decides independently whether to offer a consultation.</p></li>
+      </ol>
+      <a class="btn btn-primary" style="margin-top:28px" href="#/review" data-start>Start your free review</a>
+    </div>
+  </div></section>`;
+}
+
+const closing2 = () => `<section class="closing2"><div class="hero2-art" aria-hidden="true">${heroArt()}</div><div class="shade"></div>
+  <div class="wrap closing2-inner">
+    <h2 class="reveal">If you have questions about your case, it’s reasonable to ask them.</h2>
+    <div class="hero-ctas reveal" style="margin-top:34px"><a class="btn btn-light" href="#/review" data-start>Start your free review</a><a class="btn btn-ghost" href="${CONFIG.phoneHref}">${phoneIcon} ${CONFIG.phoneDisplay}</a></div>
+    <p class="small" style="margin-top:20px">${COMPLIANCE.free} ${COMPLIANCE.noRelationship}</p>
+  </div></section>`;
+
+PAGES['#/'] = () => hero2Section() + trustStrip() + howSection() + representedBand() + medicalSection() + networkSection() + faqSection(FAQS.slice(0,5), true, true, true) + closing2();
+
+/* =====================================================================
+   INTAKE ENGINE — shared by the short intake and the optional follow-up
+   ===================================================================== */
+let intake = Safe.get('sessionStorage','mcr_intake', {});
+let cur = Safe.get('sessionStorage','mcr_step', 0);
+let F = null;   // active flow: { key, steps, data, idx, save, finish }
+const persist = () => { Safe.set('sessionStorage','mcr_intake', intake); Safe.set('sessionStorage','mcr_step', cur); };
+
+function choices(field, list, { multi=false, cols=0, compact=false } = {}){
+  const opts = typeof list === 'string' ? O[list] : list, v = F.data[field];
+  return `<div class="choices ${cols ? 'c'+cols : ''}">${opts.map(([val, lbl]) => {
+    const on = multi ? (v||[]).includes(val) : v === val;
+    return `<button type="button" class="choice ${multi?'multi':''} ${compact?'compact':''}" data-field="${field}" data-value="${val}" ${multi?'data-multi="1"':''} aria-pressed="${on}"><span class="mk" aria-hidden="true"></span><span>${lbl}</span></button>`;
+  }).join('')}</div>`;
+}
+const q = (legend, body, help) => `<fieldset class="q"><legend>${legend}</legend>${help ? `<p class="help">${help}</p>` : ''}${body}</fieldset>`;
+const input = (field, lbl, { type='text', opt=false, attrs='' } = {}) => `<div class="field"><label for="f_${field}">${lbl}${opt ? ' <span class="opt">(optional)</span>' : ''}</label><input class="input" id="f_${field}" data-input="${field}" type="${type}" value="${esc(F.data[field]||'')}" ${attrs}></div>`;
+const stateSelect = () => `<div class="field" style="margin-top:28px"><label for="f_state">Which state?</label><select class="input" id="f_state" data-input="state" autocomplete="address-level1"><option value="">Choose a state</option>${STATES.map(s => `<option ${F.data.state===s?'selected':''}>${s}</option>`).join('')}</select></div>`;
+const check = (field, text) => `<label class="consent"><input type="checkbox" data-check="${field}" ${F.data[field] ? 'checked' : ''}><span>${text}</span></label>`;
+const pad = html => `<div style="margin-top:28px">${html}</div>`;
+
+/* Six short screens; three are a single tap. Everything else is optional after submission. */
+const FSTEPS = [
+  { id:'role', auto:'role', title:'You were the…', lede:'Let’s start simple.', body:() => pad(choices('role','role')), req:['role'] },
+  { id:'when', title:'When and where did it happen?', event:'AccidentCompleted',
+    body:() => q('When was the accident?', choices('when','when',{cols:2,compact:true})) + stateSelect(), req:['when','state'] },
+  { id:'fault', auto:'fault', title:'Who appears to have caused it?', lede:'Your best guess is fine. Fault is often unclear early on.', body:() => pad(choices('fault','fault')), req:['fault'] },
+  { id:'care', title:'What care have you had so far?', lede:'Choose any that apply.', event:'InjuryCompleted', body:() => pad(choices('care','careQuick',{multi:true})), req:['care'] },
+  { id:'rep', auto:'represented', title:'Do you have an attorney for this accident?', lede:'Either answer is fine. We never contact your current attorney.', event:'AttorneyQuestionCompleted', body:() => pad(choices('represented','rep3')), req:['represented'] },
+  { id:'contact', title:'How can we reach you?', lede:'A person on our team will read your information, and a participating attorney who handles cases like yours may contact you.',
+    body:() => input('name','Your name',{attrs:'autocomplete="name"'})
+      + input('phone','Phone number',{type:'tel',attrs:'autocomplete="tel-national" inputmode="tel" placeholder="(555) 555-5555"'})
+      + input('email','Email',{type:'email',opt:true,attrs:'autocomplete="email" inputmode="email"'})
+      + `<div style="margin-top:22px">${check('spanish','Prefiero hablar en español.')}${check('ack', COMPLIANCE.acknowledgment.replace('Privacy Policy','<a class="link" href="#/privacy" target="_blank">Privacy Policy</a>').replace('Terms','<a class="link" href="#/terms" target="_blank">Terms</a>'))}</div>`,
+    req:['name','phone'],
+    check:d => {
+      if ((d.name||'').trim().length < 2) return 'Enter your name.';
+      if ((d.phone||'').replace(/\D/g,'').length !== 10) return 'Enter a 10-digit phone number.';
+      if (d.email && !/^[^\s@]+@[^\s@]+\.[^\s@]{2,}$/.test(d.email)) return 'Check the email address, or leave it blank.';
+      if (!d.ack) return 'Please check the last box to submit.';
+      return '';
+    } },
+];
+
+/* Optional follow-up after submission. Nothing is required. */
+let details = {}, snap = {};
+const DSTEPS = [
+  { id:'d_accident', title:'A little more about the accident.', lede:'Answer what you can. Skip anything you’re unsure of.',
+    body:() => q('Did any of these apply?', choices('flags','flags',{multi:true}), 'Choose any that apply.') + input('zip','ZIP code where it happened',{opt:true,attrs:'inputmode="numeric" maxlength="5"'}) },
+  { id:'d_insurance', title:'Insurance, in plain terms.', lede:'“I don’t know” is a perfectly good answer.', event:'InsuranceCompleted',
+    body:() => q('Do you know the other driver’s insurance company?', choices('knowsInsurer','yn',{cols:2,compact:true}) + (details.knowsInsurer==='yes' ? `<div class="reveal-in">${input('insurer','Insurance company',{opt:true})}</div>` : ''))
+      + q('Do you have uninsured or underinsured motorist coverage?', choices('umuim','ynk',{cols:3}), 'Coverage on your own policy that can apply when the other driver has little or no insurance.')
+      + q('Has anyone made a settlement offer?', choices('offer','yns',{cols:3})) },
+  { id:'d_injury', title:'Where were you hurt?', lede:'Choose every area that applies.',
+    body:() => pad(choices('injuries','injuries',{multi:true,cols:2}))
+      + ((snap.care||[]).includes('mri') ? q('Do you have the MRI report?', choices('mri', O.mri.filter(x => ['report','images','both','obtain'].includes(x[0])))) : '') },
+  { id:'d_rep', skip:() => !['yes','previous'].includes(snap.represented), title:'What would you like another perspective on?', lede:'Choose any that apply. We won’t contact your attorney.',
+    body:() => pad(choices('concerns','concerns',{multi:true})) },
+];
+
+function startFlow(key){
+  if (key === 'main'){
+    F = { key, steps:FSTEPS, data:intake, idx:cur, save:i => { cur = i; persist(); }, finish:submitReview };
+    Analytics.track('StartCaseReview', {}, { once:true });
+  } else {
+    F = { key, steps:DSTEPS, data:details, idx:0, save:() => {}, finish:saveDetails };
+  }
+  if (F.idx >= F.steps.length) F.idx = 0;
+  renderFlow();
+}
+
+function renderFlow(){
+  document.title = `Case review — ${CONFIG.brand}`;
+  const main = F.key === 'main';
+  app.innerHTML = `<div class="funnel">
+    <div class="f-top"><div class="wrap">
+      <div class="row"><a class="brand" href="#/">${brandMark}${CONFIG.brand}</a><a class="f-close" href="${main ? '#/' : '#/received'}">${main ? 'Close' : 'Skip for now'}</a></div>
+      <div class="pbar" aria-hidden="true"><i id="pfill"></i></div>
+    </div></div>
+    <div class="f-body"><div class="wrap">
+      <aside class="f-aside">
+        <h2 style="font-size:2rem">${main ? 'A private case review.' : 'Help us review faster.'}</h2>
+        <p style="margin-top:14px">${main ? 'A few quick answers. There are no wrong ones, and “not sure” is always fine.' : 'These are optional. Anything you add now saves a phone call later.'}</p>
+        <div class="assure"><span>${COMPLIANCE.free}</span><span>Read by a person, never sent out automatically.</span><span>We never contact your current attorney.</span><span>${COMPLIANCE.noRelationship}</span></div>
+      </aside>
+      <div>
+        <div id="fStep" aria-live="polite"></div>
+        <div class="f-actions"><div class="wrap"><div class="row">
+          <button class="btn btn-ghost back" id="fBack" type="button">Back</button>
+          <button class="btn btn-primary" id="fNext" type="button">Continue</button>
+        </div></div></div>
+      </div>
+    </div></div>
+  </div>`;
+  drawStep('');
+  const el = document.getElementById('fStep');
+  el.addEventListener('click', e => {
+    const b = e.target.closest('.choice'); if (!b) return;
+    const f = b.dataset.field, v = b.dataset.value, d = F.data;
+    if (b.dataset.multi){
+      const a = new Set(d[f]||[]); a.has(v) ? a.delete(v) : a.add(v);
+      if (f === 'care'){ if (v === 'none' && a.has('none')) a.clear(), a.add('none'); else a.delete('none'); }
+      d[f] = [...a];
+    } else d[f] = v;
+    F.save(F.idx); redrawBody(); setErr('');
+    if (F.steps[F.idx].auto === f) setTimeout(next, 300);
+  });
+  el.addEventListener('input', e => {
+    const t = e.target.closest('[data-input]'); if (!t) return;
+    let v = t.value;
+    if (t.dataset.input === 'zip'){ v = v.replace(/\D/g,'').slice(0,5); t.value = v; }
+    if (t.dataset.input === 'phone'){ const d = v.replace(/\D/g,'').replace(/^1/,'').slice(0,10); v = d.length > 6 ? `(${d.slice(0,3)}) ${d.slice(3,6)}-${d.slice(6)}` : d.length > 3 ? `(${d.slice(0,3)}) ${d.slice(3)}` : d; t.value = v; }
+    F.data[t.dataset.input] = v; t.removeAttribute('aria-invalid'); F.save(F.idx);
+  });
+  el.addEventListener('change', e => {
+    const c = e.target.closest('[data-check]'); if (c){ F.data[c.dataset.check] = c.checked; F.save(F.idx); setErr(''); }
+    const s = e.target.closest('select[data-input]'); if (s){ F.data[s.dataset.input] = s.value; F.save(F.idx); }
+  });
+  el.addEventListener('keydown', e => { if (e.key === 'Enter' && e.target.matches('input.input')){ e.preventDefault(); next(); } });
+  document.getElementById('fNext').onclick = next;
+  document.getElementById('fBack').onclick = () => { const p = prevIdx(); if (p >= 0){ F.idx = p; F.save(p); drawStep('enter-back'); } else location.hash = main ? '#/' : '#/received'; };
+}
+
+const skipped = i => F.steps[i].skip && F.steps[i].skip();
+function nextIdx(){ let i = F.idx + 1; while (i < F.steps.length && skipped(i)) i++; return i; }
+function prevIdx(){ let i = F.idx - 1; while (i >= 0 && skipped(i)) i--; return i; }
+
+function drawStep(anim){
+  const s = F.steps[F.idx], last = nextIdx() >= F.steps.length, main = F.key === 'main';
+  document.getElementById('fStep').innerHTML = `<div class="f-step ${anim}">
+    ${F.idx === 0 ? `<p class="f-time">${main ? 'About a minute' : 'About two minutes, all optional'}</p>` : ''}
+    <h1 tabindex="-1" id="fTitle">${s.title}</h1>${s.lede ? `<p class="f-lede">${s.lede}</p>` : ''}
+    <div id="fBody">${s.body()}</div>
+    <p class="err" id="fErr" role="alert"></p>
+    ${main && last ? `<p class="privacy-line">${lockIcon}<span>Your information is kept private and used only to review your case. We don’t sell it.</span></p>` : ''}
+  </div>`;
+  const nb = document.getElementById('fNext'); nb.disabled = false;
+  nb.textContent = last ? (main ? 'Submit for review' : 'Save details') : 'Continue';
+  document.getElementById('fBack').textContent = F.idx === 0 ? (main ? 'Cancel' : 'Not now') : 'Back';
+  document.getElementById('pfill').style.setProperty('--p', Math.max(.04, F.idx / F.steps.length));
+  if (anim){ window.scrollTo(0,0); document.getElementById('fTitle').focus({ preventScroll:true }); }
+}
+function redrawBody(){
+  const body = document.getElementById('fBody'); if (!body) return;
+  const active = document.activeElement?.dataset?.input;
+  body.innerHTML = F.steps[F.idx].body();
+  if (active){ const el = body.querySelector(`[data-input="${active}"]`); el && el.focus(); }
+}
+function setErr(msg){ const e = document.getElementById('fErr'); if (e) e.textContent = msg; }
+
+function next(){
+  const s = F.steps[F.idx];
+  const missing = (s.req||[]).filter(k => { const v = F.data[k]; return v === undefined || v === '' || (Array.isArray(v) && !v.length); });
+  if (missing.length){
+    missing.forEach(k => { const el = document.querySelector(`[data-input="${k}"]`); el && el.setAttribute('aria-invalid','true'); });
+    return setErr(s.req.length === 1 && !document.querySelector(`[data-input="${s.req[0]}"]`) ? 'Choose an answer to continue.' : 'Please fill in the highlighted items.');
+  }
+  const err = s.check ? s.check(F.data) : ''; if (err) return setErr(err);
+  if (s.event) Analytics.track(s.event, { step:s.id }, { once:true });
+  const n = nextIdx();
+  if (n >= F.steps.length) return F.finish();
+  F.idx = n; F.save(n); drawStep('enter');
+}
+
+async function submitReview(){
+  const btn = document.getElementById('fNext'); btn.disabled = true; btn.textContent = 'Submitting…';
+  const now = new Date().toISOString(), d = { ...intake };
+  const [firstName, ...rest] = (d.name||'').trim().split(/\s+/);
+  d.firstName = firstName; d.lastName = rest.join(' ');
+  d.language = d.spanish ? 'es' : 'en';
+  d.contactPref = d.email ? 'call' : 'call';
+  if ((d.care||[]).includes('mri')) d.mri = 'had'; else if ((d.care||[]).length) d.mri = 'no';
+  d.care = (d.care||[]).filter(x => x !== 'none');
+  const lead = {
+    id:'L-' + (2420 + Math.floor(Math.random()*900)), createdAt:now, status:'New', assignedTo:'', notes:'', documents:{},
+    activity:[{ at:now, text:'Case review submitted (short form)' }], intake:d, attribution:Attribution.get(),
+    consent:{ ack:true, ackLanguage:COMPLIANCE.acknowledgment, at:now, pageUrl:location.href, userAgent:navigator.userAgent },
+  };
+  Analytics.track('ContactSubmitted', { lead_id:lead.id });
+  try {
+    const res = await Integrations.submitCaseReview(lead);
+    if (!res.ok) throw new Error('rejected');
+    Analytics.track('CaseReviewSubmitted', { lead_id:lead.id, state:d.state, represented:d.represented });
+    Safe.set('sessionStorage','mcr_last', { id:lead.id, firstName, care:intake.care, represented:intake.represented, details:false });
+    intake = {}; cur = 0; persist();
+    location.hash = '#/received';
+  } catch (e){
+    btn.disabled = false; btn.textContent = 'Submit for review';
+    setErr(`Your review wasn’t submitted. Check your connection and try again, or call ${CONFIG.phoneDisplay}.`);
+  }
+}
+
+/** Production: PATCH /api/case-reviews/:id */
+Integrations.updateCaseReview = async (id, patch) => {
+  const l = LeadStore.all().find(x => x.id === id); if (!l) return { ok:false };
+  LeadStore.update(id, { intake:{ ...l.intake, ...patch } }, 'Additional details added by client');
+  return { ok:true };
+};
+
+async function saveDetails(){
+  const last = Safe.get('sessionStorage','mcr_last', null);
+  const btn = document.getElementById('fNext'); btn.disabled = true; btn.textContent = 'Saving…';
+  const f = details.flags || [], p = {};
+  if (f.includes('police')) p.police = 'yes';
+  if (f.includes('multi')) p.vehicles = '3+';
+  if (f.includes('rideshare')) p.rideshare = 'yes';
+  if (f.includes('commercial')){ p.commercialVehicle = 'yes'; }
+  if (f.includes('uninsured')) p.otherUninsured = 'yes';
+  ['zip','knowsInsurer','insurer','umuim','offer','injuries','mri','concerns'].forEach(k => { if (details[k] !== undefined && details[k] !== '') p[k] = details[k]; });
+  await Integrations.updateCaseReview(last.id, p);
+  Analytics.track('DetailsCompleted', { lead_id:last.id }, { once:true });
+  Safe.set('sessionStorage','mcr_last', { ...last, details:true });
+  details = {};
+  location.hash = '#/received';
+  toast('Thank you. Your details were added to your review.');
+}
+
+/* ---------- After submission ---------- */
+const miniTop = () => `<div class="f-top"><div class="wrap"><div class="row"><a class="brand" href="#/">${brandMark}${CONFIG.brand}</a><a class="f-close" href="${CONFIG.phoneHref}">${CONFIG.phoneDisplay}</a></div></div></div>`;
+
+function renderReceived(){
+  const last = Safe.get('sessionStorage','mcr_last', null);
+  document.title = `Received — ${CONFIG.brand}`;
+  app.innerHTML = miniTop() + `<main>
+  <section class="section" style="padding-top:clamp(40px,7vw,96px)"><div class="wrap split" style="align-items:start">
+    <div>
+      <div class="done-mark hero-rise"><svg width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="var(--gold-ink)" stroke-width="1.6"><path d="M5 12.5l4.5 4.5L19 7.5"/></svg></div>
+      <h1 class="hero-rise r2" style="font-size:clamp(2.5rem,6.4vw,4.4rem)">We received your case information.</h1>
+      <p class="lede hero-rise r3" style="margin-top:22px">${last?.firstName ? `Thank you, ${esc(last.firstName)}. ` : ''}A participating attorney in your area may review it and contact you.</p>
+      ${last && !last.details ? `<div class="boost hero-rise r4"><h3>Want a faster review?</h3><p>Answer a few optional questions about insurance and your injuries. It takes about two minutes.</p><a class="btn btn-primary" href="#/details">Add details</a></div>` : ''}
+    </div>
+    <div>
+      <h2 style="font-size:1.9rem;margin-bottom:10px">What happens next</h2>
+      <ol class="steps v">
+        <li><h3>A real person reads it</h3><p>We may call or email to confirm your details.</p></li>
+        <li><h3>Connected by case type and location</h3><p>With your permission, your information goes to an independent attorney who handles cases like yours in your area.</p></li>
+        <li><h3>They may contact you</h3><p>Any attorney who contacts you will identify themselves first.</p></li>
+        <li><h3>You decide</h3><p>There’s no obligation to hire anyone.</p></li>
+      </ol>
+    </div>
+  </div></section>
+  <section class="section alt"><div class="wrap split" style="align-items:center">
+    <div><h2>Have documents? Send them securely.</h2><p class="lede" style="margin-top:20px">Don’t have everything? That’s okay. Send what you have. You can always add more later.</p></div>
+    <div class="hero-ctas" style="margin-top:0"><a class="btn btn-primary" href="#/documents">Add documents</a><a class="btn btn-ghost" href="#/">I’ll do this later</a></div>
+  </div></section></main>` + footer();
+}
+
+function renderDetails(){
+  const last = Safe.get('sessionStorage','mcr_last', null);
+  if (!last){ location.hash = '#/review'; return; }
+  snap = { care:last.care || [], represented:last.represented }; details = {};
+  startFlow('details');
+}
+
+function renderDocuments(){
+  const last = Safe.get('sessionStorage','mcr_last', null);
+  document.title = `Documents — ${CONFIG.brand}`;
+  Analytics.track('DocumentsRequested', { lead_id:last?.id }, { once:true });
+  const lead = last ? LeadStore.all().find(l => l.id === last.id) : null;
+  app.innerHTML = miniTop() + `<main><section class="section" style="padding-top:clamp(40px,7vw,96px)"><div class="wrap split" style="align-items:start">
+    <div>
+      <h1 style="font-size:clamp(2.5rem,6.4vw,4.4rem)">Send what you have.</h1>
+      <p class="lede" style="margin-top:22px">Don’t have everything? That’s okay. Send what you have. You can always add more later.</p>
+      <p class="privacy-line" style="margin-top:20px">${lockIcon}<span>Files are sent over an encrypted connection and stored with restricted access. We never ask you to email medical records.</span></p>
+      <p style="color:var(--ink-2);margin-top:18px;max-width:30em">For MRI, the written report is what helps first. Imaging files aren’t needed now.</p>
+      <span class="proto-note">Prototype: uploads are simulated and only file names are recorded.</span>
+    </div>
+    <div>
+      ${lead ? `<ul class="doclist">${DOC_TYPES.map(([k,t]) => `<li><div><div class="dname">${t}</div><div class="dfiles" id="df_${k}">${(lead.documents?.[k]||[]).map(esc).join(', ')}</div></div>
+        <label class="btn btn-ghost" for="up_${k}">Add file</label><input type="file" id="up_${k}" data-doc="${k}" accept=".pdf,.jpg,.jpeg,.png,.heic,.doc,.docx" multiple></li>`).join('')}</ul>
+        <div class="hero-ctas"><a class="btn btn-primary" href="#/" id="docsDone">Done for now</a></div>`
+      : `<p class="lede">Start with a case review, and you’ll be able to send documents right after.</p><a class="btn btn-primary" href="#/review" data-start>Start your free review</a>`}
+    </div></div></section></main>` + footer();
+  document.querySelectorAll('[data-doc]').forEach(inp => inp.addEventListener('change', async () => {
+    const k = inp.dataset.doc, out = document.getElementById('df_'+k);
+    for (const f of inp.files){
+      if (/\.(dcm|dicom|zip|iso)$/i.test(f.name)){ toast('Imaging files aren’t needed. The written MRI report is what helps first.'); continue; }
+      if (f.size > 25*1024*1024){ toast(`${f.name} is larger than 25 MB. Try a photo or PDF of the page instead.`); continue; }
+      out.textContent = 'Uploading…';
+      await Integrations.uploadDocument(last.id, k, f);
+    }
+    const fresh = LeadStore.all().find(l => l.id === last.id);
+    out.textContent = (fresh.documents?.[k]||[]).join(', ');
+    inp.value = '';
+  }));
+  const done = document.getElementById('docsDone'); done && done.addEventListener('click', () => toast('Thank you. Your documents were added.'));
+}
+
+function toast(msg){ const t = document.getElementById('toast'); t.textContent = msg; t.classList.add('show'); clearTimeout(t._h); t._h = setTimeout(() => t.classList.remove('show'), 3600); }
+</script>
+<style>
+.facts{display:grid; grid-template-columns:1fr 1fr; gap:36px 24px}
+@media (min-width:860px){ .facts{grid-template-columns:repeat(3,1fr); gap:48px 40px} }
+.facts div{border-top:1px solid var(--line); padding-top:22px}
+.facts b{display:block; font-family:var(--serif); font-weight:300; font-size:clamp(3rem,6.4vw,4.8rem); line-height:1; letter-spacing:-.03em; color:var(--ink)}
+.facts span{display:block; margin-top:12px; color:var(--ink-2); font-size:.98rem; max-width:14em}
+.facts-note{margin-top:28px}
+.stories{border-top:1px solid var(--line)}
+.story{display:grid; gap:14px; padding:34px 0; border-bottom:1px solid var(--line)}
+.story h3{font-size:clamp(1.5rem,2.6vw,2rem); font-weight:300}
+.story .ba{display:grid; gap:18px}
+.story .ba p{margin:0; color:var(--ink-2)}
+.story .ba em{display:block; font-family:var(--serif); font-size:1.05rem; color:var(--gold-ink); margin-bottom:6px}
+@media (min-width:860px){ .story{grid-template-columns:minmax(0,4fr) minmax(0,7fr); gap:48px} .story .ba{grid-template-columns:1fr 1fr; gap:40px} }
+.quotes{display:grid; gap:20px}
+@media (min-width:960px){ .quotes{grid-template-columns:repeat(3,1fr); gap:28px} }
+.quote{margin:0; padding:32px 28px; background:var(--surface); border:1px solid var(--line); border-radius:4px; display:flex; flex-direction:column}
+.quote::before{content:"\201C"; font-family:var(--serif); font-size:4.2rem; line-height:.6; color:var(--gold); height:30px}
+.quote blockquote{margin:0 0 22px; font-family:var(--serif); font-weight:300; font-size:1.4rem; line-height:1.35; flex:1}
+.quote figcaption{font-size:.92rem; color:var(--ink-3)}
+.quote figcaption strong{color:var(--ink); font-weight:500; display:block}
+.quote.ph{border-style:dashed}
+.quote.ph blockquote{color:var(--ink-3)}
+.results{display:grid; gap:20px}
+</style>
+<script>
+/* =====================================================================
+   SOCIAL PROOF — only real, verifiable content is ever published.
+   - FACTS: true statements about the service today. Edit if anything changes.
+   - LIVE_STATS: fill from the CRM (real counts + "as of" date). Hidden while null.
+   - TESTIMONIALS: real clients only, with written consent on file. Hidden while empty
+     unless SHOW_PLACEHOLDERS is true (prototype preview only; set false before launch).
+   - RESULTS: real settlements only, supplied and approved by the handling attorney,
+     with the jurisdiction-required disclaimer. Hidden while empty.
+   ===================================================================== */
+const SHOW_PLACEHOLDERS = true;
+// Owner-supplied figures. Keep records that support each number (FTC substantiation); update as volume grows.
+const FACTS = [
+  ['1,000+','Auto accident cases reviewed'],                       // owner-supplied
+  ['8','Independent attorney groups in our network'],
+  ['50+','Attorneys across the network'],
+  ['300+','Years of combined legal experience'],
+  ['15+','Offices across New Jersey and New York'],
+  ['100+','Legal support staff behind those attorneys'],
+  ['35+','Years serving injured people in New Jersey'],
+  ['6','Languages spoken, including Spanish, Portuguese and Arabic'],
+  ['100s','Of five-star client reviews across network firms'],
+];
+// Fill only with figures confirmed in writing by the attorney groups (recoveries on cases referred through this service).
+const LIVE_STATS = { asOf:null, reviewsCompleted:null, connectedWithAttorney:null, statesServed:null, casesResolved:null, recovered:null /* e.g. '$100M+' */ };
+const TESTIMONIALS = [];   // { quote, name:'Maria G.', detail:'Passenger, rideshare collision', city:'Newark, NJ', consentOnFile:true }
+// Published on a network firm's own website (Sep 2026). Confirm with the firm before launch.
+const RESULTS = [
+  { amount:'$20.0 Million', summary:'Settlement for a man injured when a stairway collapsed (premises liability)', attorney:'a network attorney group', year:'as published', disclaimerApproved:true },
+  { amount:'$15.0 Million', summary:'Premises liability settlement', attorney:'a network attorney group', year:'as published', disclaimerApproved:true },
+  { amount:'$6.75 Million', summary:'Recovery for a construction site explosion', attorney:'a network attorney group', year:'as published', disclaimerApproved:true },
+];
+const RESULTS_DISCLAIMER = 'Prior results do not guarantee a similar outcome. Results depend on the facts of each case. [Final wording required by the relevant state bar, after legal review.]';
+
+const STORIES = [
+  ['The early offer','An insurance company offered a settlement a few weeks after the crash, while the person was still in physical therapy and hadn’t had an MRI.','The review noted that the medical picture wasn’t complete yet, which is something an attorney would want to understand before any settlement discussion.'],
+  ['The coverage no one mentioned','The other driver carried a minimum policy, and the injured passenger assumed that was the only insurance available.','A second look asked whether uninsured or underinsured motorist coverage on a household policy might apply.'],
+  ['The delivery van','The crash was being handled like an ordinary two-car collision.','The intake showed the other driver was making deliveries at the time, which can mean a commercial policy is involved.'],
+  ['The quiet case','Someone with an attorney hadn’t received an update in months and didn’t know where things stood.','An independent attorney explained the stage the case was likely in. The person chose to stay with their lawyer, now with a clearer picture.'],
+];
+
+function factsSection(){
+  const live = LIVE_STATS.asOf ? [[LIVE_STATS.reviewsCompleted,'Case reviews completed'],[LIVE_STATS.connectedWithAttorney,'People connected with a network attorney'],[LIVE_STATS.statesServed,'States served'],[LIVE_STATS.casesResolved,'Referred cases resolved by network attorneys'],[LIVE_STATS.recovered,'Recovered by network attorneys on cases we referred']].filter(x => x[0] != null) : [];
+  return `<section class="section" style="padding-top:clamp(64px,9vw,120px);padding-bottom:clamp(64px,9vw,120px)"><div class="wrap">
+    <div class="facts reveal">${[...FACTS, ...live.map(([n,l]) => [String(n), l])].map(([n,l]) => `<div><b>${n}</b><span>${l}</span></div>`).join('')}</div>
+    ${live.length ? `<p class="small facts-note">Figures as of ${LIVE_STATS.asOf}.${LIVE_STATS.recovered ? ' Recoveries were obtained by independent attorneys, not by ' + CONFIG.brand + '. Prior results do not guarantee a similar outcome.' : ''}</p>` : ''}
+  </div></section>`;
+}
+
+function storiesSection(){
+  return `<section class="section alt"><div class="wrap">
+    <div class="section-head reveal"><h2>What a second look can uncover</h2><p class="lede">Cases often change once someone looks at the details carefully. These are the kinds of situations we see.</p></div>
+    <div class="stories reveal">${STORIES.map(([t,b,a]) => `<article class="story"><h3>${t}</h3><div class="ba"><p><em>Before</em>${b}</p><p><em>After a second look</em>${a}</p></div></article>`).join('')}</div>
+    <p class="small" style="margin-top:24px">Illustrative examples based on common situations, not specific clients or results. Every case is different.</p>
+  </div></section>`;
+}
+
+function testimonialsSection(){
+  const real = TESTIMONIALS.filter(t => t.consentOnFile);
+  if (!real.length && !SHOW_PLACEHOLDERS) return '';
+  const items = real.length ? real.map(t => `<figure class="quote"><blockquote>${esc(t.quote)}</blockquote><figcaption><strong>${esc(t.name)}</strong>${esc(t.detail)}, ${esc(t.city)}</figcaption></figure>`).join('')
+    : [1,2,3].map(() => `<figure class="quote ph"><blockquote>[A real client’s words about the review, collected with written permission.]</blockquote><figcaption><strong>[First name, last initial]</strong>[Their situation], [City, State]</figcaption></figure>`).join('');
+  return `<section class="section"><div class="wrap">
+    <div class="section-head reveal"><h2>In their words</h2><p class="lede">People who asked for a second look.</p></div>
+    <div class="quotes reveal">${items}</div>
+    ${real.length ? `<p class="small" style="margin-top:22px">Shared with permission. Individual experiences vary. ${COMPLIANCE.noGuarantee}</p>` : `<p class="proto-note">Preview layout. This section stays hidden on the live site until real, consented testimonials are added.</p>`}
+  </div></section>`;
+}
+
+function resultsSection(){
+  const real = RESULTS.filter(r => r.disclaimerApproved);
+  if (!real.length) return '';
+  return `<section class="section alt"><div class="wrap"><div class="section-head reveal"><h2>Notable results from our network</h2><p class="lede">Recent settlements published by an attorney group in our network, across practice areas.</p></div>
+    <ul class="results caselist reveal">${real.map(r => `<li><strong>${esc(r.amount)}</strong><span>${esc(r.summary)}. Obtained by ${esc(r.attorney)}.</span></li>`).join('')}</ul>
+    <p class="small" style="margin-top:22px">${RESULTS_DISCLAIMER}</p></div></section>`;
+}
+
+/* ---------- What to expect from network attorneys (drawn from the firms' own published service commitments) ---------- */
+const EXPECT = [
+  ['No fee unless there’s a recovery','Network attorneys generally work on a contingency fee. Each attorney explains their fee, and any alternative arrangement, before you agree to anything.'],
+  ['Free consultations','If an attorney offers a consultation, there’s no charge for it.'],
+  ['Attorneys who know how insurers think','The network includes attorneys who previously defended auto claims for insurance companies.'],
+  ['Ready for trial','Including New Jersey Supreme Court Certified Civil Trial Attorneys and lawyers who have taken cases to verdict.'],
+  ['Help in your language','English, Spanish, Portuguese, Polish, Italian and Arabic are spoken across the network.'],
+  ['Your immigration status doesn’t stop you','You can request a review regardless of immigration status. We don’t ask about it.'],
+  ['They can come to you','If you can’t travel, some network attorneys offer home and hospital visits.'],
+  ['Kept up to date','Some network firms send regular case updates and give clients their attorney’s direct cell number.'],
+];
+function expectSection(){
+  return `<section class="section"><div class="wrap">
+    <div class="section-head reveal"><h2>What you can expect from a network attorney</h2><p class="lede">Commitments the attorney groups in our network make to their clients.</p></div>
+    <div class="expect reveal">${EXPECT.map(([t,d]) => `<div><h3>${t}</h3><p>${d}</p></div>`).join('')}</div>
+    <p class="small" style="margin-top:24px">Services vary by attorney. The attorney considered for your case will confirm what they offer before any consultation.</p>
+  </div></section>`;
+}
+
+/* ---------- Service area (network office locations; no firm names) ---------- */
+const AREAS = {
+  'New Jersey': ['Bergen','Essex','Hudson','Middlesex','Monmouth','Morris','Passaic','Somerset','Union'],
+  'New York': ['Manhattan','Queens','Nassau County'],
+};
+const OFFICES = ['Newark','Clifton','Elizabeth','Union City','Perth Amboy','New Brunswick','Hackensack','Ridgefield','Mountainside','Westfield','Plainfield','Matawan','Manhattan','Queens','Valley Stream'];
+function areasSection(){
+  return `<section class="section alt"><div class="wrap split" style="align-items:start">
+    <div class="reveal"><h2>Local attorneys across New Jersey and New York</h2>
+      <p class="lede" style="margin-top:22px">Network attorneys have offices in ${OFFICES.length} communities, so the attorney matched to your case is usually close to home.</p></div>
+    <div class="reveal areas">
+      ${Object.entries(AREAS).map(([st, list]) => `<div><h3>${st}</h3><p>${list.join(', ')}${st === 'New Jersey' ? ' counties' : ''}</p></div>`).join('')}
+      <div><h3>Offices in</h3><p>${OFFICES.join(', ')}</p></div>
+    </div>
+  </div></section>`;
+}
+
+/* ---------- Settlement types (owner-confirmed case categories; no amounts) ---------- */
+const SETTLEMENT_TYPES = [
+  ['Policy-limits settlements','Cases resolved for the full amount available under the at-fault driver’s insurance policy.'],
+  ['Commercial truck and delivery vehicles','Claims involving box trucks, semis, vans and drivers who were working at the time.'],
+  ['Uber, Lyft and rideshare','Claims for passengers, other drivers and pedestrians involving rideshare coverage.'],
+  ['Uninsured and underinsured motorist','Claims under the injured person’s own policy when the other driver had little or no insurance.'],
+  ['Spinal injuries with injections or surgery','Disc injuries confirmed by MRI, with epidural injections, ablations or spinal surgery.'],
+  ['Fractures and orthopedic surgery','Broken bones, knee and shoulder injuries, and cases involving surgical repair.'],
+  ['Head injuries and concussion','Cases involving concussion and traumatic brain injury symptoms documented by specialists.'],
+  ['Disputed fault','Cases where the other driver denied responsibility or several vehicles were involved.'],
+  ['Pedestrian and passenger injuries','Claims for people who weren’t driving, often involving more than one policy.'],
+  ['PIP benefits and arbitration','Claims for medical bills and lost wages under New Jersey’s no-fault Personal Injury Protection coverage.'],
+  ['Motorcycle and bicycle crashes','Riders and cyclists injured by drivers, including e-bike and dooring collisions.'],
+  ['Wrongful death','Claims brought by families who lost someone in a crash.'],
+];
+function settlementTypesSection(){
+  return `<section class="section alt"><div class="wrap">
+    <div class="section-head reveal"><h2>Types of settlements our network attorneys have obtained</h2><p class="lede">Attorneys in our network have resolved auto accident cases across a wide range of situations, including these.</p></div>
+    <ul class="stypes reveal">${SETTLEMENT_TYPES.map(([t,d]) => `<li><strong>${t}</strong><span>${d}</span></li>`).join('')}</ul>
+    <p class="small" style="margin-top:26px">Settlements were obtained by independent attorneys, not by ${CONFIG.brand}. Case types only; amounts vary with the facts of each case. Prior results do not guarantee a similar outcome.</p>
+  </div></section>`;
+}
+
+/* ---------- Comparison ---------- */
+const COMPARE = [
+  ['Your details may go to several firms at once.','Read by a person on our team first. Nothing is sent automatically.'],
+  ['Pressure to sign quickly.','Take your time. There’s no obligation.'],
+  ['Whichever lawyer bought the lead.','Matched by case type, injuries, insurance and location.'],
+  ['Already have a lawyer? You’re not the audience.','Already represented? We never contact your attorney.'],
+  ['Every case gets the same pitch.','You’ll know which attorney is being considered before any consultation.'],
+];
+function compareSection(){
+  return `<section class="section"><div class="wrap">
+    <div class="section-head reveal"><h2>Not another injury ad</h2><p class="lede">What’s different about asking for a second look here.</p></div>
+    <div class="cmp reveal" role="table" aria-label="Comparison">
+      <div class="cmp-row cmp-head" role="row"><span role="columnheader">A typical injury ad</span><span role="columnheader">${CONFIG.brand}</span></div>
+      ${COMPARE.map(([a,b]) => `<div class="cmp-row" role="row"><span role="cell">${a}</span><span role="cell">${b}</span></div>`).join('')}
+    </div>
+  </div></section>`;
+}
+
+/* ---------- Why a second opinion matters ---------- */
+const WHY = [
+  ['Offers can come before the full picture','Insurance companies may make an offer before treatment is finished or before an MRI shows what’s really going on.'],
+  ['Coverage is easy to miss','Your own policy, a household member’s policy, or a commercial or rideshare policy may apply, and no one may have mentioned them.'],
+  ['Injuries change','Pain that seems minor at first can lead to imaging, injections or surgery weeks later, and that can change what a case is worth.'],
+  ['Time limits apply','Every state sets deadlines for bringing an injury claim. Understanding where you stand early keeps your options open.'],
+];
+function whySection(){
+  return `<section class="section why"><div class="wrap">
+    <div class="why-grid">
+      <div class="reveal">
+        <h2>Why a second opinion matters</h2>
+        <p class="lede" style="margin-top:22px">Most people go through one serious accident in their lives. Insurance companies handle thousands a year. A second look helps make sure the details that matter aren’t missed, whether or not you already have a lawyer.</p>
+        <a class="btn btn-primary" style="margin-top:14px" href="#/review" data-start>Start your free review</a>
+      </div>
+      <div class="why-list reveal">${WHY.map(([t,d]) => `<div><h3>${t}</h3><p>${d}</p></div>`).join('')}</div>
+    </div>
+  </div></section>`;
+}
+
+/* ---------- Network recoveries (combined, attributed to the attorney groups) ----------
+   SOURCE REQUIRED: add up each network firm's own published or written total and keep that record.
+   This figure covers the firms' practices overall, NOT only cases referred through this service. */
+// Combined from network firms' own websites (Sep 2026): $500M+ and $300M+ stated exactly; a third firm states "Billions won" without a figure; others state "tens of millions" / "millions".
+// $1B+ is a conservative floor of those published claims. Confirm the third firm's figure in writing before launch.
+const NETWORK_RECOVERIES = { show:true, display:'$1B+' };
+function recoveriesSection(){
+  if (!NETWORK_RECOVERIES.show) return '';
+  const r = NETWORK_RECOVERIES;
+  return `<section class="section band recov"><div class="wrap recov-grid">
+    <p class="recov-num reveal">${r.display}</p>
+    <div class="reveal">
+      <h2>Recovered for injured people by the attorney groups in our network.</h2>
+      <p class="lede" style="margin-top:22px">Serious injuries, commercial vehicles, rideshare crashes and insurance coverage disputes. When we match your case, it’s with attorneys who handle cases like yours.</p>
+      <ul class="creds">
+        <li>New Jersey Supreme Court Certified Civil Trial Attorneys</li>
+        <li>Super Lawyers, Best Lawyers and Million Dollar Advocates Forum honorees</li>
+        <li>Licensed in New Jersey and New York</li>
+        <li>Former insurance-company defense counsel</li>
+      </ul>
+      <a class="btn btn-light" style="margin-top:12px" href="#/review" data-start>Start your free review</a>
+      <p class="small recov-note">Credentials describe attorneys across the network; not every attorney holds each one. Award standards are set by the issuing organizations. Total of recoveries publicly reported by attorney groups in our network across their practices, not only cases referred by ${CONFIG.brand}. Recoveries were obtained by those attorneys, not by ${CONFIG.brand}. Prior results do not guarantee a similar outcome.</p>
+    </div>
+  </div></section>`;
+}
+
+PAGES['#/'] = () => hero2Section() + whySection() + trustStrip() + factsSection() + howSection() + recoveriesSection() + expectSection() + settlementTypesSection() + representedBand() + storiesSection() + compareSection() + testimonialsSection() + resultsSection() + areasSection() + networkSection() + faqSection(FAQS.slice(0,5), true, true, true) + closing2();
+PAGES['#/cases'] = () => pageHead('Auto accident cases', 'The details of a crash, the insurance involved and the injuries that follow all shape a case. These are the situations we see most.') + casesSection(false, false) + settlementTypesSection() + medicalSection() + closing2();
+</script>
+<script>
+/* =====================================================================
+   COMPLIANCE REVISION — the site is presented as a group advertisement for
+   independent participating attorneys. It does not screen, rank, recommend or
+   "match" attorneys, and publishes no specific results or recovery totals.
+   Content here supersedes the earlier copy in this file.
+   ===================================================================== */
+Object.assign(COMPLIANCE, {
+  notLawFirm: `${CONFIG.brand} is not a law firm and does not provide legal advice.`,
+  noRelationship: 'Submitting information does not create an attorney-client relationship with us or with any attorney.',
+  adDisclosure: `Attorney advertising. This website is a group advertisement for independent participating attorneys, who pay a fee to advertise here. It is not a lawyer referral service, and ${CONFIG.brand} does not recommend or endorse any particular attorney.`,
+  independent: 'Participating attorneys are independent and are not employed by us. Each attorney decides whether they can help with your matter.',
+  disclosedFirst: 'Any attorney who contacts you will identify themselves before you share anything further or agree to anything.',
+  noGuarantee: 'No outcome or result is promised. Prior results do not guarantee a similar outcome.',
+  heroShort: 'Attorney advertising. We are not a law firm, and submitting your information does not create an attorney-client relationship.',
+  acknowledgment: `I understand ${CONFIG.brand} is not a law firm and that submitting this information does not create an attorney-client relationship. I agree that my information may be shared with a participating attorney, who may call or email me about my matter, and I agree to the Privacy Policy and Terms.`,
+});
+COMPLIANCE.jurisdictionPending = COMPLIANCE.adDisclosure + ' [Any additional state-specific disclosures to be added after legal review.]';
+
+/* General, non-numeric facts */
+FACTS.splice(0, FACTS.length,
+  ['$0','To submit your information'],
+  ['1 min','To get started'],
+  ['NJ + NY','Participating attorneys with offices across both states'],
+  ['Decades','Of experience among participating attorneys'],
+  ['Español','Help in Spanish and other languages'],
+  ['0','Obligation to hire anyone'],
+);
+NETWORK_RECOVERIES.show = false;
+RESULTS.length = 0;
+
+STEPS.splice(0, STEPS.length,
+  ['Share what happened','A short, private questionnaire about the accident, your care and how to reach you. Most people finish in about a minute.'],
+  ['We confirm your details','We may call or email to confirm your contact information or ask for documents you’d like to share.'],
+  ['A participating attorney reviews it','Your information is shared, with your permission, with an independent participating attorney in your area, who may contact you.'],
+  ['You decide','There’s no obligation. Whether to speak with an attorney, hire one, or keep your current lawyer is entirely up to you.'],
+);
+
+COUNSEL.splice(0, COUNSEL.length,
+  ['Serious injuries','Experience with spinal and orthopedic injuries, surgery and substantial medical treatment.'],
+  ['Complex liability','Experience with disputed fault, multi-vehicle crashes and commercial vehicles.'],
+  ['Insurance coverage','Experience with uninsured and underinsured motorist claims and coverage questions.'],
+  ['Litigation and trial','Experience taking injury cases to court when they can’t be resolved beforehand.'],
+);
+
+SETTLEMENT_TYPES[0] = ['Serious injuries and policy limits','Cases where injuries may exceed the at-fault driver’s insurance coverage.'];
+
+EXPECT.splice(0, EXPECT.length,
+  ['Fees explained up front','Many injury attorneys work on a contingency basis. Any attorney will explain fees and costs before you agree to anything.'],
+  ['Local offices','Participating attorneys have offices across New Jersey and New York.'],
+  ['Trial experience','Participating attorneys include lawyers who try injury cases in court.'],
+  ['Help in your language','Spanish and several other languages are spoken among participating attorneys.'],
+  ['Immigration status','You can submit your information regardless of immigration status. We don’t ask about it.'],
+  ['They can come to you','Some participating attorneys offer home or hospital visits if you can’t travel.'],
+  ['Already represented?','We never contact your current attorney, and no one will ask you to switch.'],
+  ['Always your choice','There’s no obligation to hire any attorney who contacts you.'],
+);
+
+FAQS.splice(0, FAQS.length,
+  ['Can I submit my information if I already have an attorney?','Yes. A participating attorney may be able to offer another perspective. We never contact your current attorney, and whether you make any change is entirely your decision.'],
+  ['Does submitting this form create an attorney-client relationship?',`No. ${COMPLIANCE.notLawFirm} ${COMPLIANCE.noRelationship} A relationship with an attorney begins only if you and that attorney both agree to it, usually in writing.`],
+  ['Is this a lawyer referral service?','No. This website is a group advertisement for independent participating attorneys, who pay a fee to advertise here. We don’t recommend, rank or endorse any particular attorney.'],
+  ['Who will see my information?','Your information is shared, with your permission, with a participating attorney who practices in your area, for the purpose of reviewing your matter.'],
+  ['Will my current lawyer be contacted?','No. We do not contact your current attorney. Sharing their name is optional.'],
+  ["What if I don't know the insurance policy limits?","That’s common. Answer what you can. “I don’t know” is a perfectly good answer, and an attorney can explain what may be useful to find."],
+  ['What documents should I send?',"Whatever you have: the police report, photos, insurance information, MRI reports, medical records and any written settlement offers. You don’t need everything to start, and you don’t need imaging files."],
+  ["What if I haven't had an MRI?","You can still submit your information. Questions about whether imaging is appropriate belong with your doctor."],
+  ['Does my immigration status matter?','No. You can submit your information regardless of immigration status, and we don’t ask about it.'],
+  ['Is it free?','Yes. There is no cost to submit your information. Any fee for legal services would be between you and the attorney, who would explain it before you agree to anything.'],
+  ['Will an attorney take my case?','Not necessarily. Each participating attorney decides independently whether they can help. No outcome is promised.'],
+);
+
+STORIES.splice(0, STORIES.length,
+  ['The early offer','An insurance company offers a settlement a few weeks after the crash, while treatment is still ongoing.','Whether the medical picture is complete before any settlement discussion.'],
+  ['The coverage no one mentioned','The other driver carries a minimum policy, and the injured person assumes that’s the only insurance available.','Whether other coverage, such as uninsured or underinsured motorist coverage, may apply.'],
+  ['The work vehicle','The crash is being handled like an ordinary two-car collision.','Whether the other driver was working, which can bring additional insurance into the picture.'],
+  ['The quiet case','Someone with an attorney hasn’t heard an update in months.','Where the case likely stands, so the person can make their own decision about next steps.'],
+);
+
+function hero2Section(){
+  return `<section class="hero2">
+    <div class="hero2-art" aria-hidden="true">${heroArt()}</div><div class="hero2-shade"></div>
+    <div class="wrap hero2-inner"><div class="hero2-copy">
+      <h1 class="hero-rise">Your case deserves another look.</h1>
+      <p class="lede hero-rise r2">Questions about fault, insurance or your injuries? Share what happened, free and in about a minute, and an independent attorney in your area can review it.</p>
+      <div class="qs hero-rise r3" id="heroCtas">
+        <p class="qs-q"><strong>Start your free review.</strong> You were the…</p>
+        <div class="qs-btns">${O.role.map(([v,l]) => `<a href="#/review" data-role="${v}">${l}</a>`).join('')}</div>
+      </div>
+      <a class="hero2-alt hero-rise r4" href="#/represented">Already have an attorney? You can still ask.</a>
+      <p class="small hero-rise r4">${COMPLIANCE.heroShort}</p>
+    </div></div>
+  </section>`;
+}
+
+trustStrip = () => `<section class="trust"><div class="wrap trust-row">
+  <div><span class="trust-ic">${ic.lock}</span><p style="margin:0"><strong>Free and private</strong><span>No cost and no obligation.</span></p></div>
+  <div><span class="trust-ic">${ic.person}</span><p style="margin:0"><strong>Shared with your permission</strong><span>Only with a participating attorney.</span></p></div>
+  <div><span class="trust-ic">${ic.match}</span><p style="margin:0"><strong>Independent local attorneys</strong><span>Offices across New Jersey and New York.</span></p></div>
+</div></section>`;
+
+function howSection(){
+  return `<section class="section"><div class="wrap how">
+    <div class="phone-wrap reveal" aria-hidden="true">
+      <div class="phone"><div class="screen">
+        <div class="ph-bar"><i></i></div>
+        <p class="ph-q">Who appears to have caused it?</p><p class="ph-l">Your best guess is fine.</p>
+        <div class="ph-opt on">The other driver</div><div class="ph-opt">I may have been partly responsible</div><div class="ph-opt">Fault is being disputed</div><div class="ph-opt">Several vehicles were involved</div><div class="ph-opt">I’m not sure yet</div>
+      </div></div>
+      <div class="ph-note"><b><i><svg width="10" height="10" viewBox="0 0 24 24" fill="none" stroke="#fff" stroke-width="3"><path d="M5 12.5l4.5 4.5L19 7.5"/></svg></i>Information received</b>No cost, no obligation.</div>
+    </div>
+    <div class="reveal">
+      <h2>A minute to start. No obligation after.</h2>
+      <p class="lede" style="margin-top:20px">A few taps about the accident, your care and how to reach you.</p>
+      <ol class="steps v" style="margin-top:24px">${STEPS.slice(0,4).map(([t,d]) => `<li><h3>${t}</h3><p>${d}</p></li>`).join('')}</ol>
+      <a class="btn btn-primary" style="margin-top:28px" href="#/review" data-start>Start your free review</a>
+    </div>
+  </div></section>`;
+}
+
+function storiesSection(){
+  return `<section class="section alt"><div class="wrap">
+    <div class="section-head reveal"><h2>Details that are easy to miss</h2><p class="lede">Common situations after a crash, and what an attorney may want to look at.</p></div>
+    <div class="stories reveal">${STORIES.map(([t,b,a]) => `<article class="story"><h3>${t}</h3><div class="ba"><p><em>The situation</em>${b}</p><p><em>What an attorney may look at</em>${a}</p></div></article>`).join('')}</div>
+    <p class="small" style="margin-top:24px">General examples for information only. Every case is different.</p>
+  </div></section>`;
+}
+
+function settlementTypesSection(){
+  return `<section class="section alt"><div class="wrap">
+    <div class="section-head reveal"><h2>Types of cases participating attorneys handle</h2><p class="lede">Auto accident matters across a wide range of situations, including these.</p></div>
+    <ul class="stypes reveal">${SETTLEMENT_TYPES.map(([t,d]) => `<li><strong>${t}</strong><span>${d}</span></li>`).join('')}</ul>
+    <p class="small" style="margin-top:26px">Case types only. Every case is different, and no result is promised.</p>
+  </div></section>`;
+}
+
+function expectSection(){
+  return `<section class="section"><div class="wrap">
+    <div class="section-head reveal"><h2>What to expect</h2><p class="lede">Straightforward, with no pressure.</p></div>
+    <div class="expect reveal">${EXPECT.map(([t,d]) => `<div><h3>${t}</h3><p>${d}</p></div>`).join('')}</div>
+    <p class="small" style="margin-top:24px">Services vary by attorney. Any attorney who contacts you will explain what they offer.</p>
+  </div></section>`;
+}
+
+function networkSection(head=true){
+  return `<section class="section"><div class="wrap">
+    ${head ? `<div class="section-head reveal"><h2>Independent, experienced attorneys</h2><p class="lede">Participating attorneys are independent personal-injury lawyers in New Jersey and New York. They pay to advertise on this site. We don’t recommend, rank or endorse any of them.</p></div>` : ''}
+    <div class="counsel reveal">${COUNSEL.map(([t,d]) => `<article><h3>${t}</h3><p>${d}</p></article>`).join('')}</div>
+    <p class="small footnote">Areas of experience among participating attorneys. Not every attorney handles every type of case.</p>
+  </div></section>`;
+}
+
+function areasSection(){
+  return `<section class="section alt"><div class="wrap split" style="align-items:start">
+    <div class="reveal"><h2>Local attorneys across New Jersey and New York</h2>
+      <p class="lede" style="margin-top:22px">Participating attorneys have offices throughout the region, so help is usually close to home.</p></div>
+    <div class="reveal areas">${Object.entries(AREAS).map(([st, list]) => `<div><h3>${st}</h3><p>${list.join(', ')}${st === 'New Jersey' ? ' counties' : ''}</p></div>`).join('')}</div>
+  </div></section>`;
+}
+
+PAGES['#/'] = () => hero2Section() + whySection() + trustStrip() + factsSection() + howSection() + expectSection() + settlementTypesSection() + representedBand() + storiesSection() + areasSection() + networkSection() + faqSection(FAQS.slice(0,6), true, true, true) + closing2();
+PAGES['#/network'] = () => pageHead('Independent, experienced attorneys', 'Participating attorneys are independent personal-injury lawyers with offices across New Jersey and New York.')
+  + networkSection(false)
+  + `<section class="section alt"><div class="wrap split" style="align-items:start">
+      <h2 class="reveal">How it works</h2>
+      <div class="reveal"><p class="lede">This website is a group advertisement. Participating attorneys pay a fee to advertise here, and it is not a lawyer referral service.</p>
+      <p style="color:var(--ink-2)">When you submit your information, it’s shared with your permission with a participating attorney who practices in your area. That attorney decides independently whether they can help, and you decide whether to work with them. We don’t recommend, rank or endorse any attorney.</p></div></div></section>`
+  + closing2();
+PAGES['#/how-it-works'] = () => pageHead('How it works', 'A short questionnaire, a review by an independent participating attorney in your area, and no obligation.') + stepsSection(false, false) + faqSection([FAQS[2],FAQS[3],FAQS[1],FAQS[10]], true) + closing2();
+
+/* Internal: location and language only (no case-based matching or ranking). */
+function suggestAttorneys(i){
+  const st = STATE_ABBR[i.state];
+  return ATTORNEYS.filter(a => a.states.includes(st))
+    .map(a => ({ a, matched: (i.language === 'es' && a.tags.includes('spanish')) ? ['spanish'] : [], missing: [] }))
+    .sort((x,y) => y.matched.length - x.matched.length);
+}
+</script>
+<script>
+/* =====================================================================
+   RESTORED PROOF POINTS — framed for an attorney-advertising site.
+   Each claim is attributed, sourced and carries its disclaimer.
+   ===================================================================== */
+FACTS.unshift(['1,000+','Auto accident inquiries handled']);   // owner-supplied; keep records
+NETWORK_RECOVERIES.show = true;
+NETWORK_RECOVERIES.display = '$800M+';   // sum of two participating firms' exact published totals ($500M+ and $300M+)
+
+RESULTS.splice(0, RESULTS.length,   // published on a participating firm's own website
+  { amount:'$20.0 Million', summary:'Settlement for a man injured when a stairway collapsed (premises liability)', attorney:'a participating attorney group', year:'', disclaimerApproved:true },
+  { amount:'$15.0 Million', summary:'Premises liability settlement', attorney:'a participating attorney group', year:'', disclaimerApproved:true },
+  { amount:'$6.75 Million', summary:'Recovery for a construction site explosion', attorney:'a participating attorney group', year:'', disclaimerApproved:true },
+);
+
+EXPECT[0] = ['No fee unless there’s a recovery','Participating attorneys generally work on a contingency fee. Case costs may be handled differently, and any attorney will explain fees, costs and any alternative arrangement before you agree to anything.'];
+
+COMPARE.splice(0, COMPARE.length,
+  ['Billboards and pressure to call right now.','A quiet, one-minute questionnaire you can finish on your own time.'],
+  ['“Sign today.”','No obligation. Take your time and ask questions.'],
+  ['Already have a lawyer? Look elsewhere.','Already represented? You can still ask. We never contact your attorney.'],
+  ['A voice on the phone you don’t know.','Any attorney who contacts you identifies themselves first.'],
+  ['Loud promises about what your case is worth.','Straight information. Every case is different, and no result is promised.'],
+);
+
+function recoveriesSection(){
+  if (!NETWORK_RECOVERIES.show) return '';
+  return `<section class="section band recov"><div class="wrap recov-grid">
+    <p class="recov-num reveal">${NETWORK_RECOVERIES.display}</p>
+    <div class="reveal">
+      <h2>Recovered for injured people by participating attorney groups.</h2>
+      <p class="lede" style="margin-top:22px">Serious injuries, commercial vehicles, rideshare crashes and insurance coverage disputes. Participating attorneys handle cases like these.</p>
+      <ul class="creds">
+        <li>New Jersey Supreme Court Certified Civil Trial Attorneys</li>
+        <li>Super Lawyers, Best Lawyers and Million Dollar Advocates Forum honorees</li>
+        <li>Licensed in New Jersey and New York</li>
+        <li>Attorneys who previously defended claims for insurance companies</li>
+      </ul>
+      <a class="btn btn-light" style="margin-top:12px" href="#/review" data-start>Start your free review</a>
+      <p class="small recov-note">Total of recoveries publicly reported by participating attorney groups across their practices, not cases from this website. Recoveries were obtained by those attorneys, not by ${CONFIG.brand}. Prior results do not guarantee a similar outcome. Credentials describe attorneys across the group; not every attorney holds each one. Certification refers to the Supreme Court of New Jersey’s Civil Trial Attorney certification. For award selection standards, see superlawyers.com, bestlawyers.com and milliondollaradvocates.com. ${COMPLIANCE.njAd}</p>
+    </div>
+  </div></section>`;
+}
+
+function resultsSection(){
+  if (!RESULTS.length) return '';
+  return `<section class="section alt"><div class="wrap"><div class="section-head reveal"><h2>Notable results from participating attorneys</h2><p class="lede">Settlements published by a participating attorney group, across practice areas.</p></div>
+    <ul class="results caselist reveal">${RESULTS.map(r => `<li><strong>${esc(r.amount)}</strong><span>${esc(r.summary)}. Obtained by ${esc(r.attorney)}.</span></li>`).join('')}</ul>
+    <p class="small" style="margin-top:22px">Results were obtained by independent attorneys, not by ${CONFIG.brand}. Results depend on the facts of each case. Prior results do not guarantee a similar outcome. ${COMPLIANCE.njAd}</p></div></section>`;
+}
+
+PAGES['#/'] = () => hero2Section() + whySection() + trustStrip() + factsSection() + howSection() + recoveriesSection() + expectSection() + settlementTypesSection() + representedBand() + storiesSection() + compareSection() + testimonialsSection() + resultsSection() + areasSection() + networkSection() + faqSection(FAQS.slice(0,6), true, true, true) + closing2();
+FAQS.splice(9, 1, ['Is it free?','Yes. There is no cost to submit your information. Participating attorneys generally work on a contingency fee, meaning no attorney fee unless there’s a recovery. Any attorney will explain fees, costs and any alternative arrangement before you agree to anything.']);
+</script>
+<script>
+/* =====================================================================
+   CLOSEST-COMPLIANT WORDING — restores "matching", "read by a person" and
+   "second look" ideas, framed as routing by objective details the person
+   provides (case type, location, language), not an evaluation or recommendation.
+   ===================================================================== */
+COMPLIANCE.routing = 'Connections are based on objective details you provide, such as case type, location and language. We don’t evaluate your case or recommend a particular attorney.';
+
+STEPS.splice(0, STEPS.length,
+  ['Share what happened','A short, private questionnaire about the accident, your care and how to reach you. Most people finish in about a minute.'],
+  ['A real person reads it','Every submission is read by a person on our team, who may call or email to confirm your details. Nothing is sent out automatically.'],
+  ['Connected by case type and location','With your permission, your information goes to a participating attorney who handles your type of case in your area.'],
+  ['You decide','The attorney decides whether they can help, and you decide whether to work with them. There’s never an obligation.'],
+);
+
+FAQS.splice(3, 1, ['How is an attorney chosen for my information?',`${COMPLIANCE.routing} Your information is shared only with your permission, and any attorney who contacts you will identify themselves first.`]);
+
+function hero2Section(){
+  return `<section class="hero2">
+    <div class="hero2-art" aria-hidden="true">${heroArt()}</div><div class="hero2-shade"></div>
+    <div class="wrap hero2-inner"><div class="hero2-copy">
+      <h1 class="hero-rise">Your case deserves another look.</h1>
+      <p class="lede hero-rise r2">Questions about fault, insurance or your injuries? Share what happened, free and in about a minute, and connect with an independent attorney who handles cases like yours.</p>
+      <div class="qs hero-rise r3" id="heroCtas">
+        <p class="qs-q"><strong>Start your free review.</strong> You were the…</p>
+        <div class="qs-btns">${O.role.map(([v,l]) => `<a href="#/review" data-role="${v}">${l}</a>`).join('')}</div>
+      </div>
+      <a class="hero2-alt hero-rise r4" href="#/represented">Already have an attorney? You can still ask.</a>
+      <p class="small hero-rise r4">${COMPLIANCE.heroShort}</p>
+    </div></div>
+  </section>`;
+}
+
+trustStrip = () => `<section class="trust"><div class="wrap trust-row">
+  <div><span class="trust-ic">${ic.lock}</span><p style="margin:0"><strong>Free and private</strong><span>No cost and no obligation.</span></p></div>
+  <div><span class="trust-ic">${ic.person}</span><p style="margin:0"><strong>Read by a real person</strong><span>Never sent out automatically.</span></p></div>
+  <div><span class="trust-ic">${ic.match}</span><p style="margin:0"><strong>Connected to your case type</strong><span>Local attorneys who handle cases like yours.</span></p></div>
+</div></section>`;
+
+function storiesSection(){
+  return `<section class="section alt"><div class="wrap">
+    <div class="section-head reveal"><h2>What a second look can uncover</h2><p class="lede">Details that are easy to miss after a crash, and the questions a second look may raise.</p></div>
+    <div class="stories reveal">${STORIES.map(([t,b,a]) => `<article class="story"><h3>${t}</h3><div class="ba"><p><em>Before</em>${b}</p><p><em>A second look may ask</em>${a}</p></div></article>`).join('')}</div>
+    <p class="small" style="margin-top:24px">General examples for information only, not specific clients or results. Every case is different.</p>
+  </div></section>`;
+}
+
+function networkSection(head=true){
+  return `<section class="section"><div class="wrap">
+    ${head ? `<div class="section-head reveal"><h2>A network built for different cases</h2><p class="lede">Participating attorneys are licensed, independent personal-injury lawyers in New Jersey and New York, each with their own areas of experience. People are connected by case type, location and language.</p></div>` : ''}
+    <div class="counsel reveal">${COUNSEL.map(([t,d]) => `<article><h3>${t}</h3><p>${d}</p></article>`).join('')}</div>
+    <p class="small footnote">Areas of experience among participating attorneys; not every attorney handles every type of case. Participating attorneys pay to advertise on this site. ${COMPLIANCE.routing}</p>
+  </div></section>`;
+}
+
+PAGES['#/network'] = () => pageHead('A network built for different cases', 'Licensed, independent personal-injury lawyers with offices across New Jersey and New York.')
+  + networkSection(false)
+  + `<section class="section alt"><div class="wrap split" style="align-items:start">
+      <h2 class="reveal">How connections work</h2>
+      <div class="reveal"><p class="lede">You tell us what happened, where, and the language you prefer. A person on our team reads it and confirms your details.</p>
+      <p style="color:var(--ink-2)">With your permission, your information goes to a participating attorney who handles that type of case in your area. That attorney decides whether they can help, and you decide whether to work with them. ${COMPLIANCE.routing}</p>
+      <p class="small">${COMPLIANCE.adDisclosure}</p></div></div></section>`
+  + closing2();
+
+/* Internal: route by objective case type, location and language. */
+function suggestAttorneys(i){
+  const st = STATE_ABBR[i.state], factors = caseFactors(i).filter(x => x !== 'auto');
+  return ATTORNEYS.filter(a => a.states.includes(st)).map(a => ({ a, matched: factors.filter(t => a.tags.includes(t)), missing: factors.filter(t => !a.tags.includes(t)) }))
+    .sort((x,y) => y.matched.length - x.matched.length).slice(0,3);
+}
+</script>
+<script>
+/* =====================================================================
+   HEALTH & MEDICAL CARE — every statement must be true for the providers
+   involved (Owner to confirm). No superlatives, no promised outcomes,
+   no treatment tied to case value.
+   ===================================================================== */
+const HEALTH = [
+  ['Hospital-affiliated physicians','Physicians with active hospital affiliations, chosen for their credentials and experience treating auto-accident injuries.'],
+  ['Procedures in hospital settings','When an injection, another interventional procedure or surgery is needed, it’s performed in a hospital setting held to hospital accreditation and infection-control standards, not an outpatient surgery center.'],
+  ['Care, not a case strategy','Treatment is decided by you and your physician on medical need alone. No one should undergo a procedure to build a case, or skip care to protect one.'],
+  ['No referral fees','Physicians don’t pay or receive anything for referrals, and you’re always free to choose your own doctor.'],
+  ['Attorneys who understand medical cases','You’re connected by case type, including attorneys experienced with spinal injuries, interventional procedures and surgery.'],
+];
+
+function healthSection(){
+  return `<section class="section alt health"><div class="wrap">
+    <div class="health-grid">
+      <figure class="hplate reveal">${spineArt().replace(/#1E3530/g,'#F1E3C0').replace('fill="#EDE3D1"','fill="#1E3530"').replace(/#9A7A45/g,'#C8A46A')}<figcaption>Illustration. Imaging and treatment records often shape how a case is understood.</figcaption></figure>
+      <div class="reveal">
+        <p class="kicker">Your health comes first</p>
+        <h2>You shouldn’t have to choose between your health and your case.</h2>
+        <p class="lede" style="margin-top:22px">Participating attorneys regularly handle cases for people treated by experienced, hospital-affiliated medical teams. Care decisions stay between you and your doctor, based on your health alone.</p>
+        <div class="health-list">${HEALTH.map(([t,d]) => `<div><h3>${t}</h3><p>${d}</p></div>`).join('')}</div>
+        <p class="small" style="margin-top:22px">Physicians are independent, licensed providers and are not employed by ${CONFIG.brand}. Information about medical care is shared only if you ask. We do not provide medical advice, and no outcome is promised.</p>
+      </div>
+    </div>
+  </div></section>`;
+}
+
+FAQS.splice(5, 0, ['Can you help me find a doctor?','If you ask, we can share information about independent, hospital-affiliated physicians who treat auto-accident injuries. You’re always free to choose your own doctor, and care decisions are made by you and your physician.']);
+
+PAGES['#/'] = () => hero2Section() + whySection() + trustStrip() + factsSection() + howSection() + recoveriesSection() + expectSection() + healthSection() + settlementTypesSection() + representedBand() + storiesSection() + compareSection() + testimonialsSection() + resultsSection() + areasSection() + networkSection() + faqSection(FAQS.slice(0,7), true, true, true) + closing2();
+</script>
+<style>
+.health-grid{display:grid; gap:44px; align-items:start}
+.hplate{margin:0}
+.hplate svg{width:100%; height:auto; aspect-ratio:4/5; display:block}
+.hplate figcaption{margin-top:12px; font-size:.84rem; color:var(--ink-3); max-width:30em}
+@media (min-width:960px){ .health-grid{grid-template-columns:minmax(0,4fr) minmax(0,6fr); gap:88px} .hplate{position:sticky; top:110px} }
+.health h2{max-width:14em}
+.health-list{margin-top:30px; border-top:1px solid var(--line)}
+.health-list > div{padding:20px 0; border-bottom:1px solid var(--line); display:grid; gap:6px}
+@media (min-width:700px){ .health-list > div{grid-template-columns:minmax(0,2fr) minmax(0,3fr); gap:28px} }
+.health-list h3{font-size:1.3rem}
+.health-list p{margin:0; color:var(--ink-2)}
+</style>
+<script>
+/* =====================================================================
+   INTERNAL CASE DESK — concept only. Not linked from the public site.
+   Production: separate auth-gated app (SSO + MFA), role-based access, audit log,
+   field-level encryption for health data, and no automatic distribution to attorneys.
+   ===================================================================== */
+const adminState = { filter:'All', sel:null };
+const fmtDate = iso => { try { return new Date(iso).toLocaleString(undefined, { month:'short', day:'numeric', hour:'numeric', minute:'2-digit' }); } catch(e){ return iso; } };
+const fmtDay = d => { if (!d) return '—'; const [y,m,dd] = d.split('-'); return `${m}/${dd}/${y}`; };
+const yesIf = (arr, v) => (arr||[]).includes(v) ? 'Yes' : 'No';
+
+function leadFlags(l){
+  const i = l.intake, f = [];
+  if ((i.care||[]).includes('surgeryDone')) f.push(['Surgery performed',1]); else if ((i.care||[]).includes('surgeryRec')) f.push(['Surgery recommended',1]);
+  if ((i.care||[]).includes('injections')) f.push(['Injections',1]);
+  if (['report','images','both'].includes(i.mri)) f.push(['MRI on hand',1]); else if (i.mri === 'had') f.push(['Had MRI',1]); else if (i.mri === 'obtain') f.push(['MRI to obtain',0]);
+  if (i.commercialVehicle === 'yes' || i.commercialInsurance === 'yes') f.push(['Commercial',1]);
+  if (i.rideshare === 'yes') f.push(['Rideshare',0]);
+  if (['partial','disputed','multiple','unsure'].includes(i.fault)) f.push(['Fault unclear',0]);
+  if (['yes','previous'].includes(i.represented)) f.push([i.represented === 'yes' ? 'Represented' : 'Previously represented',0]);
+  if (i.language === 'es') f.push(['Spanish',0]);
+  return f;
+}
+
+function dl(rows){ return `<dl>${rows.map(([k,v]) => `<dt>${k}</dt><dd>${v === undefined || v === '' ? '—' : v}</dd>`).join('')}</dl>`; }
+const sec = (t, rows) => `<section class="a-sec"><h3>${t}</h3>${dl(rows)}</section>`;
+
+function leadDetail(l){
+  const i = l.intake, a = l.attribution || {}, docs = l.documents || {};
+  const disputed = ['partial','disputed','multiple','unsure'].includes(i.fault);
+  const assigned = ATTORNEYS.find(x => x.id === l.assignedTo);
+  const sugg = suggestAttorneys(i), factors = caseFactors(i).filter(x => x !== 'auto');
+  return `<div class="a-detail" id="aDetail">
+    <div class="a-head">
+      <div><p class="small" style="margin:0 0 6px">${l.id} · received ${fmtDate(l.createdAt)}</p><h2>${esc(i.firstName)} ${esc(i.lastName)}</h2>
+        <div class="flags">${leadFlags(l).map(([t,h]) => `<span class="flag ${h?'hi':''}">${t}</span>`).join('')}</div></div>
+      <div class="a-controls">
+        <label>Status<select class="input" id="aStatus">${STATUSES.map(s => `<option ${l.status===s?'selected':''}>${s}</option>`).join('')}</select></label>
+        <label>Potential attorney<select class="input" id="aAssign"><option value="">Not assigned</option>${ATTORNEYS.map(x => `<option value="${x.id}" ${l.assignedTo===x.id?'selected':''}>${x.name} (${x.states.join(', ')})</option>`).join('')}</select></label>
+      </div>
+    </div>
+    <div class="a-sections">
+      ${sec('Contact', [['Name', `${esc(i.firstName)} ${esc(i.lastName)}`], ['Phone', `<a class="link" href="tel:${(i.phone||'').replace(/\D/g,'')}">${esc(i.phone)}</a>`], ['Email', esc(i.email)], ['ZIP', esc(i.zip)], ['Prefers', label('contactPref', i.contactPref)], ['Language', label('language', i.language)], ['Consent', l.consent?.ack ? `Acknowledged, ${fmtDate(l.consent.at)}` : '—']])}
+      ${sec('Accident', [['When', i.date ? fmtDay(i.date) : label('when', i.when)], ['Location', `${esc(i.state)} ${esc(i.zip)}`], ['Role', label('role', i.role)], ['Vehicles', label('vehicles', i.vehicles)], ['Accident type', labels('collision', i.collision)], ['Police report', label('yns', i.police)]])}
+      ${sec('Liability', [['Apparent fault', label('fault', i.fault)], ['Disputed?', disputed ? 'Yes / unclear' : 'No'], ['Citation', label('citation', i.citation)], ['Witnesses', label('yns', i.witnesses)], ['Photos or video', label('yns', i.media)]])}
+      ${sec('Coverage', [['Defendant insurer', i.knowsInsurer === 'yes' ? (esc(i.insurer) || 'Known, not named') : 'Unknown'], ['Known policy limits', i.knowsLimits === 'yes' ? (esc(i.limits) || 'Known, not stated') : 'Unknown'], ['Other driver uninsured', label('ynk', i.otherUninsured)], ['UM/UIM', label('ynk', i.umuim)], ['Commercial coverage', label('ynk', i.commercialInsurance)], ['Rideshare', label('yns', i.rideshare)], ['Client working', label('yn', i.drivingForWork)], ['Other driver working', label('ynk', i.otherWorking)], ['Declaration page', label('ynk', i.decPage)], ['Insurer contact', label('insurerContact', i.insurerContact)], ['Settlement offer', i.offer === 'yes' ? `Yes${i.offerAmount ? ', ' + esc(i.offerAmount) : ''}` : label('yns', i.offer)]])}
+      ${sec('Injury', [['Body areas', labels('injuries', i.injuries) + (i.injuryOther ? ` (${esc(i.injuryOther)})` : '')], ['MRI', label('mri', i.mri)], ['Injections', yesIf(i.care,'injections')], ['Surgery recommended', yesIf(i.care,'surgeryRec')], ['Surgery performed', yesIf(i.care,'surgeryDone')], ['Other care', labels('care', (i.care||[]).filter(c => !['injections','surgeryRec','surgeryDone'].includes(c)))], ['Still treating', label('yn', i.stillTreating)], ['Missed work', label('yn', i.missedWork)]])}
+      ${sec('Representation', [['Attorney?', label('represented', i.represented)], ['Concern', labels('concerns', i.concerns)], ['Firm (voluntary)', esc(i.firm) || 'Not provided']])}
+      ${sec('Documents', DOC_TYPES.map(([k,t]) => [t, (docs[k]||[]).length ? `<span style="color:var(--ok)">${docs[k].map(esc).join(', ')}</span>` : '—']))}
+      ${sec('Attribution', [['Source', esc(a.utm_source)], ['Campaign', esc(a.utm_campaign)], ['Ad set ID', esc(a.adset_id)], ['Ad ID', esc(a.ad_id)], ['Placement', esc(a.placement)], ['Landing page', esc(a.landing_page)]])}
+    </div>
+    <div class="match">
+      <h3>Attorneys who handle this case type in this area</h3>
+      <p class="small" style="margin:0 0 6px">Routed by objective case type, location and language. Share information only with the client’s consent.</p>
+      ${assigned ? `<p style="margin:10px 0 0;font-size:.92rem">Currently assigned: <strong>${assigned.name}</strong>, ${assigned.areas}</p>` : ''}
+      ${sugg.length ? sugg.map(s => `<div class="match-row"><div><strong>${s.a.name}</strong><div class="small">${s.a.areas}</div></div>
+          <div class="flags" style="margin:0">${s.matched.map(t => `<span class="flag hi">${TAG_LABEL[t]}</span>`).join('')}${s.missing.map(t => `<span class="flag" style="text-decoration:line-through;opacity:.7">${TAG_LABEL[t]}</span>`).join('')}</div>
+          <button class="btn btn-ghost" data-assign="${s.a.id}" ${l.assignedTo===s.a.id?'disabled':''}>${l.assignedTo===s.a.id?'Assigned':'Assign'}</button></div>`).join('')
+        : `<p class="small" style="margin-top:12px">No network attorney currently lists ${esc(i.state) || 'this state'}. Consider Declined or Closed, or flag for network expansion.</p>`}
+    </div>
+    <div class="notes"><label class="small" for="aNote">Internal note</label><textarea class="input" id="aNote" placeholder="Called client, requested MRI report…"></textarea>
+      <button class="btn btn-primary" id="aSaveNote" style="margin-top:10px;min-height:44px">Add note</button>
+      <ul class="activity">${(l.activity||[]).map(x => `<li>${fmtDate(x.at)} — ${esc(x.text)}</li>`).join('')}</ul></div>
+  </div>`;
+}
+
+function renderAdmin(){
+  document.title = `Case desk — ${CONFIG.brand} (internal)`;
+  const leads = LeadStore.all(), wk = Date.now() - 7*864e5;
+  if (!adminState.sel || !leads.find(l => l.id === adminState.sel)) adminState.sel = leads[0]?.id;
+  const shown = adminState.filter === 'All' ? leads : leads.filter(l => l.status === adminState.filter);
+  const recent = leads.filter(l => new Date(l.createdAt) > wk);
+  const pct = (n, d) => d ? Math.round(n/d*100) + '%' : '—';
+  const withDocs = leads.filter(l => Object.values(l.documents||{}).some(a => a.length)).length;
+  const sel = leads.find(l => l.id === adminState.sel);
+  app.innerHTML = `<div class="admin">
+    <div class="a-top"><div class="a-wrap row"><a class="brand" href="#/admin">${brandMark}${CONFIG.brand}<small style="color:var(--on-forest-2)">Case desk</small></a>
+      <div style="display:flex;gap:12px;align-items:center"><span class="tag">Internal</span><a href="#/" style="color:var(--on-forest-2);font-size:.88rem">Public site</a></div></div></div>
+    <div class="a-wrap">
+      <p class="a-warn">Concept only. In production this sits behind authentication with role-based access and an audit log. Showing sample data plus anything submitted in this browser. <button class="link" id="aReset" style="background:none;border:0;padding:0;cursor:pointer;font-size:inherit">Reset sample data</button></p>
+      <div class="metrics">
+        <div><b>${recent.length}</b><span>Inquiries, last 7 days</span></div>
+        <div><b>${leads.filter(l => l.status === 'New').length}</b><span>Awaiting first review</span></div>
+        <div><b>${pct(withDocs, leads.length)}</b><span>Sent documents</span></div>
+        <div><b>${pct(leads.filter(l => ['report','images','both'].includes(l.intake.mri)).length, leads.length)}</b><span>Have MRI on hand</span></div>
+        <div><b>${leads.filter(l => ['Consultation Requested','Accepted'].includes(l.status)).length}</b><span>Consultations</span></div>
+        <div><b>${pct(leads.filter(l => ['yes','previous'].includes(l.intake.represented)).length, leads.length)}</b><span>Currently or previously represented</span></div>
+      </div>
+      <div class="filters" role="group" aria-label="Filter by status">${['All', ...STATUSES].map(s => { const c = s === 'All' ? leads.length : leads.filter(l => l.status === s).length; return `<button class="chip" data-filter="${s}" aria-pressed="${adminState.filter===s}">${s} ${c}</button>`; }).join('')}</div>
+      <div class="a-grid">
+        <div class="a-list">${shown.length ? shown.map(l => `<button class="lead-row" data-lead="${l.id}" aria-current="${l.id===adminState.sel}">
+            <div class="t"><span>${esc(l.intake.firstName)} ${esc((l.intake.lastName||'').slice(0,1))}.</span><span class="status s-${l.status.split(' ')[0]}">${l.status}</span></div>
+            <div class="m">${esc(STATE_ABBR[l.intake.state] || l.intake.state)} ${esc(l.intake.zip)} · ${fmtDate(l.createdAt)} · ${label('fault', l.intake.fault)}</div>
+            <div class="flags">${leadFlags(l).slice(0,4).map(([t,h]) => `<span class="flag ${h?'hi':''}">${t}</span>`).join('')}</div></button>`).join('')
+          : `<p class="small" style="padding:18px">No cases with this status.</p>`}</div>
+        ${sel ? leadDetail(sel) : '<div class="a-detail">No cases yet.</div>'}
+      </div>
+      <section class="roster"><h2 style="font-size:1.8rem;margin-bottom:14px">Network attorneys</h2>
+        <div class="roster-table-wrap"><table><thead><tr><th>Attorney</th><th>Areas served</th><th>Tags</th><th>Assigned cases</th></tr></thead><tbody>
+          ${ATTORNEYS.map(x => `<tr><td><strong>${x.name}</strong><div class="small">${x.firm}</div></td><td>${x.areas}<div class="small">${x.states.join(', ')}</div></td><td>${x.tags.map(t => TAG_LABEL[t]).join(', ')}</td><td>${leads.filter(l => l.assignedTo === x.id).length}</td></tr>`).join('')}
+        </tbody></table></div>
+        <p class="small" style="margin:12px 0 60px">Billing and pricing with participating attorneys are handled outside this system. Consumers are never charged.</p>
+      </section>
+    </div></div>`;
+
+  app.querySelectorAll('[data-filter]').forEach(b => b.onclick = () => { adminState.filter = b.dataset.filter; renderAdmin(); });
+  app.querySelectorAll('[data-lead]').forEach(b => b.onclick = () => { adminState.sel = b.dataset.lead; renderAdmin(); if (innerWidth < 1080) document.getElementById('aDetail')?.scrollIntoView({ behavior:'smooth' }); });
+  const st = document.getElementById('aStatus'); st && (st.onchange = () => { LeadStore.update(sel.id, { status: st.value }, `Status changed to ${st.value}`); renderAdmin(); });
+  const as = document.getElementById('aAssign'); as && (as.onchange = () => assign(sel.id, as.value));
+  app.querySelectorAll('[data-assign]').forEach(b => b.onclick = () => assign(sel.id, b.dataset.assign));
+  const sn = document.getElementById('aSaveNote'); sn && (sn.onclick = () => { const t = document.getElementById('aNote').value.trim(); if (!t) return; LeadStore.update(sel.id, {}, `Note: ${t}`); renderAdmin(); toast('Note added'); });
+  document.getElementById('aReset').onclick = () => { LeadStore.reset(); adminState.sel = null; renderAdmin(); toast('Sample data restored'); };
+}
+function assign(id, aid){
+  const a = ATTORNEYS.find(x => x.id === aid);
+  LeadStore.update(id, { assignedTo: aid }, a ? `Potential attorney: ${a.name} (internal; not yet disclosed to client or attorney)` : 'Potential attorney cleared');
+  renderAdmin(); toast(a ? `${a.name} set as potential attorney` : 'Assignment cleared');
+}
+
+/* =====================================================================
+   ROUTER + BOOT
+   ===================================================================== */
+const app = document.getElementById('app');
+const TITLES = { '#/':'A second look at your auto accident case', '#/represented':'Already have an attorney?', '#/how-it-works':'How it works', '#/cases':'Case types', '#/network':'Participating attorneys', '#/faq':'FAQ', '#/contact':'Contact', '#/privacy':'Privacy policy', '#/terms':'Terms and disclaimer' };
+let revealObs, heroObs;
+
+function route(){
+  const h = (location.hash || '#/').split('?')[0];
+  document.body.style.overflow = '';
+  if (h.startsWith('#/review')){
+    if (h === '#/review/represented' && !intake.represented){ intake.represented = 'yes'; persist(); }
+    return startFlow('main');
+  }
+  if (h === '#/received') return renderReceived();
+  if (h === '#/details') return renderDetails();
+  if (h === '#/documents') return renderDocuments();
+  if (h === '#/admin') return renderAdmin();
+  const key = PAGES[h] ? h : '#/';
+  document.title = `${TITLES[key]} — ${CONFIG.brand}`;
+  app.innerHTML = header(key) + `<main id="main">${PAGES[key]()}</main>` + footer() + stickyCta();
+  window.scrollTo(0, 0);
+  bindPublic(key);
+}
+
+function bindPublic(key){
+  document.getElementById('siteHeader').classList.toggle('on-dark', false);
+  app.querySelectorAll('[data-role]').forEach(a => a.addEventListener('click', () => { intake.role = a.dataset.role; cur = 1; persist(); }));
+  const menu = document.getElementById('mobileMenu'), btn = document.getElementById('menuBtn');
+  const setMenu = open => { menu.classList.toggle('open', open); menu.setAttribute('aria-hidden', !open); btn.setAttribute('aria-expanded', open); document.body.style.overflow = open ? 'hidden' : ''; };
+  btn.onclick = () => setMenu(true);
+  document.getElementById('menuClose').onclick = () => setMenu(false);
+  menu.querySelectorAll('a').forEach(a => a.addEventListener('click', () => setMenu(false)));
+
+  revealObs && revealObs.disconnect();
+  revealObs = new IntersectionObserver(es => es.forEach(e => { if (e.isIntersecting){ e.target.classList.add('in'); revealObs.unobserve(e.target); } }), { rootMargin:'0px 0px -8% 0px' });
+  document.querySelectorAll('.reveal').forEach(el => revealObs.observe(el));
+  const reduce = matchMedia('(prefers-reduced-motion: reduce)').matches;
+  document.querySelectorAll('[data-count]').forEach(el => {
+    if (reduce) return;
+    const end = +el.dataset.count; el.textContent = '0';
+    const o = new IntersectionObserver(([e]) => { if (!e.isIntersecting) return; o.disconnect();
+      const t0 = performance.now(), dur = 1800;
+      const tick = t => { const k = Math.min(1, (t - t0) / dur); el.textContent = Math.round(end * (1 - Math.pow(1 - k, 3))); if (k < 1) requestAnimationFrame(tick); };
+      requestAnimationFrame(tick); }, { threshold:.5 });
+    o.observe(el);
+  });
+
+  heroObs && heroObs.disconnect();
+  const sticky = document.getElementById('stickyCta'), heroCtas = document.getElementById('heroCtas');
+  if (heroCtas){ heroObs = new IntersectionObserver(([e]) => sticky.classList.toggle('show', !e.isIntersecting && e.boundingClientRect.top < 0)); heroObs.observe(heroCtas); }
+  else onScroll();
+}
+
+function onScroll(){
+  const hdr = document.getElementById('siteHeader'); hdr && hdr.classList.toggle('scrolled', scrollY > 8);
+  const sticky = document.getElementById('stickyCta');
+  if (sticky && !document.getElementById('heroCtas')) sticky.classList.toggle('show', scrollY > 280);
+}
+addEventListener('scroll', onScroll, { passive:true });
+addEventListener('hashchange', route);
+
+Attribution.capture();
+Analytics.init();
+Analytics.track('LandingPageView', { path: location.hash || '#/' }, { once:true });
+route();
+</script>
+<style>
+/* Light, warm hero (replaces the night scene) */
+.hero2{background:var(--bg); color:var(--ink)}
+.hero2 .hero2-art{inset:0 0 auto 0; height:58%}
+.hero2 .hero2-art::after{content:""; position:absolute; inset:-1px 0 -4px 0; background:linear-gradient(180deg,transparent 55%,var(--bg) 92%,var(--bg) 100%)}
+.hero2-shade{display:none}
+.hero2 h1{color:var(--ink)}
+.hero2 .lede{color:var(--ink-2)}
+.qs-q{color:var(--ink-2)} .qs-q strong{color:var(--ink)}
+.qs-btns a{background:var(--ink); color:var(--bg); box-shadow:0 14px 28px -18px rgba(40,28,10,.5)}
+.qs-btns a:hover{background:var(--forest); color:var(--on-forest)}
+.hero2-alt{color:var(--ink)}
+.hero2 .small{color:var(--ink-3)}
+@media (min-width:960px){
+  .hero2 .hero2-art{inset:0 0 0 38%; height:auto}
+  .hero2 .hero2-art::after{background:linear-gradient(90deg,var(--bg) 0%,transparent 30%), linear-gradient(0deg,var(--bg) 0%,transparent 18%)}
+}
+.closing2{background:var(--bg-alt); color:var(--ink)}
+.closing2 .shade{background:linear-gradient(90deg,color-mix(in srgb,var(--bg-alt) 96%,transparent) 0%,color-mix(in srgb,var(--bg-alt) 80%,transparent) 45%,color-mix(in srgb,var(--bg-alt) 20%,transparent) 100%)}
+.closing2 h2{color:var(--ink)}
+.closing2 .btn-light{background:var(--ink); color:var(--bg)}
+.closing2 .hero-ctas .btn-ghost{color:var(--ink); border-color:var(--line)}
+.closing2 .small{color:var(--ink-3)}
+@media (max-width:959px){ .closing2 .shade{background:color-mix(in srgb,var(--bg-alt) 84%,transparent)} }
+.stypes{list-style:none; margin:0; padding:0; display:grid; border-top:1px solid var(--line)}
+.stypes li{display:grid; align-content:start; gap:6px; padding:24px 0; border-bottom:1px solid var(--line)}
+.stypes strong{font-family:var(--serif); font-weight:400; font-size:clamp(1.3rem,2.2vw,1.65rem); line-height:1.25}
+.stypes span{color:var(--ink-2); font-size:.98rem; max-width:32em}
+@media (min-width:860px){ .stypes{grid-template-columns:repeat(3,1fr); column-gap:48px; border-top:0} .stypes li{border-top:1px solid var(--line); border-bottom:0; padding:28px 0 32px} }
+.cmp{border-top:1px solid var(--line)}
+.cmp-row{display:grid; grid-template-columns:1fr 1fr; gap:20px; padding:20px 0; border-bottom:1px solid var(--line)}
+.cmp-row span:first-child{color:var(--ink-3)}
+.cmp-row span:last-child{font-family:var(--serif); font-size:1.18rem; line-height:1.35; color:var(--ink)}
+.cmp-head span{font-family:var(--sans)!important; font-size:.9rem!important; font-weight:600; color:var(--gold-ink)!important}
+@media (min-width:860px){ .cmp-row{gap:64px; padding:24px 0} .cmp-row span:last-child{font-size:1.4rem} }
+.why{padding-top:clamp(56px,8vw,112px)}
+.why-grid{display:grid; gap:44px}
+@media (min-width:960px){ .why-grid{grid-template-columns:minmax(0,5fr) minmax(0,6fr); gap:88px; align-items:start} .why-grid > div:first-child{position:sticky; top:110px} }
+.why-list > div{border-top:1px solid var(--line); padding:26px 0 8px}
+.why-list > div:last-child{border-bottom:1px solid var(--line); padding-bottom:26px}
+.why-list h3{margin-bottom:8px}
+.why-list p{margin:0; color:var(--ink-2); max-width:32em}
+.recov-grid{display:grid; gap:28px; align-items:center}
+@media (min-width:960px){ .recov-grid{grid-template-columns:minmax(0,6fr) minmax(0,5fr); gap:72px} }
+.recov-num{margin:0; font-family:var(--serif); font-weight:300; font-size:clamp(5rem,19vw,10.5rem); line-height:.9; letter-spacing:-.045em; color:var(--gold); font-variant-numeric:tabular-nums; white-space:nowrap}
+.recov h2{font-size:clamp(1.8rem,3.4vw,2.6rem); color:var(--on-forest)}
+.recov-note{color:var(--on-forest-2); opacity:.8; margin-top:26px; max-width:34em}
+.creds{list-style:none; margin:26px 0 20px; padding:0; display:grid; gap:10px}
+.creds li{display:flex; gap:12px; align-items:baseline; color:var(--on-forest); font-size:.98rem}
+.creds li::before{content:""; flex:0 0 14px; height:1px; background:var(--gold); transform:translateY(-.3em)}
+.expect{display:grid; gap:0 48px}
+@media (min-width:760px){ .expect{grid-template-columns:1fr 1fr} }
+@media (min-width:1100px){ .expect{grid-template-columns:repeat(4,1fr)} }
+.expect > div{border-top:1px solid var(--line); padding:24px 0 28px}
+.expect h3{font-size:1.35rem; margin-bottom:8px}
+.expect p{margin:0; color:var(--ink-2); font-size:.98rem}
+.areas{display:grid; gap:0}
+.areas > div{border-top:1px solid var(--line); padding:22px 0}
+.areas > div:last-child{border-bottom:1px solid var(--line)}
+.areas h3{font-size:1.3rem; margin-bottom:6px}
+.areas p{margin:0; color:var(--ink-2)}
+</style>
+</body>
+</html>
