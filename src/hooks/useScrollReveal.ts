@@ -110,7 +110,6 @@ export function useScrollReveal(
     }
 
     const cleanupCallbacks: Array<() => void> = [];
-    let hasPlayedScopeEntrance = false;
     const mm = gsap.matchMedia();
 
     mm.add(
@@ -132,21 +131,9 @@ export function useScrollReveal(
         const effEnd = isMobile ? 'bottom 16%' : 'bottom 8%';
         const effClipEnd = isMobile ? 'bottom 18%' : 'bottom 10%';
 
-        // 0. Smooth page entrance transition (only on initial mount, never on resize/orientation)
-        if (!hasPlayedScopeEntrance) {
-          hasPlayedScopeEntrance = true;
-          gsap.from(scope, {
-            opacity: 0,
-            y: isMobileOrTablet ? 6 : 12,
-            duration: isMobileOrTablet ? 0.18 : 0.5,
-            ease: 'power3.out',
-            clearProps: 'transform,opacity',
-          });
-        }
-
-        // 1. Hero opening editorial sequence
+        // 1. Hero opening editorial sequence (immediate, snappy entrance on navigation)
         const heroTimeline = gsap.timeline({
-          defaults: { ease: 'power3.out', duration: isMobileOrTablet ? 0.24 : effDuration },
+          defaults: { ease: 'power3.out', duration: isMobileOrTablet ? 0.16 : 0.28 },
         });
 
         const heroEyebrow = scope.querySelector<HTMLElement>('[data-hero="eyebrow"]');
@@ -162,14 +149,14 @@ export function useScrollReveal(
           heroTimeline.from(
             heroEyebrow,
             {
-              x: isMobileOrTablet ? 0 : -72,
-              y: isMobileOrTablet ? 6 : 0,
+              x: isMobileOrTablet ? 0 : -24,
+              y: isMobileOrTablet ? 4 : 0,
               opacity: 0,
-              duration: isMobileOrTablet ? 0.22 : 0.65,
+              duration: isMobileOrTablet ? 0.14 : 0.24,
               ease: 'power3.out',
               clearProps: 'transform,opacity',
             },
-            isMobileOrTablet ? 0.02 : 0.04
+            0
           );
         }
 
@@ -179,14 +166,14 @@ export function useScrollReveal(
             heroTimeline.from(
               wordInners,
               {
-                x: isMobileOrTablet ? -8 : -64,
+                x: isMobileOrTablet ? -4 : -18,
                 opacity: 0,
-                duration: isMobileOrTablet ? 0.26 : 0.9,
-                stagger: isMobileOrTablet ? 0.012 : 0.045,
-                ease: 'power4.out',
+                duration: isMobileOrTablet ? 0.16 : 0.3,
+                stagger: isMobileOrTablet ? 0.008 : 0.016,
+                ease: 'power3.out',
                 clearProps: 'transform,opacity',
               },
-              isMobileOrTablet ? 0.02 : 0.1
+              0
             );
           }
         }
@@ -195,14 +182,14 @@ export function useScrollReveal(
           heroTimeline.from(
             heroLead,
             {
-              x: isMobileOrTablet ? 0 : -84,
-              y: isMobileOrTablet ? 8 : 0,
+              x: isMobileOrTablet ? 0 : -20,
+              y: isMobileOrTablet ? 4 : 0,
               opacity: 0,
-              duration: isMobileOrTablet ? 0.24 : 0.82,
+              duration: isMobileOrTablet ? 0.16 : 0.28,
               ease: 'power3.out',
               clearProps: 'transform,opacity',
             },
-            isMobileOrTablet ? 0.04 : 0.24
+            0.03
           );
         }
 
@@ -211,25 +198,25 @@ export function useScrollReveal(
           heroTimeline.from(
             heroActions,
             {
-              y: isMobileOrTablet ? 6 : effY * 0.55,
+              y: isMobileOrTablet ? 4 : 10,
               opacity: 0,
-              duration: isMobileOrTablet ? 0.2 : effDuration,
+              duration: isMobileOrTablet ? 0.16 : 0.26,
               clearProps: 'transform,opacity',
             },
-            isMobileOrTablet ? 0.04 : 0.36
+            0.05
           );
           if (actionRows.length && isLgDesktop) {
             heroTimeline.from(
               actionRows,
               {
-                x: -18,
+                x: -10,
                 opacity: 0,
-                stagger: 0.075,
-                duration: 0.58,
+                stagger: 0.025,
+                duration: 0.24,
                 ease: 'power2.out',
                 clearProps: 'transform,opacity',
               },
-              0.42
+              0.07
             );
           }
         }
@@ -238,12 +225,12 @@ export function useScrollReveal(
           heroTimeline.from(
             heroMeta,
             {
-              y: isMobileOrTablet ? 6 : 14,
+              y: isMobileOrTablet ? 4 : 8,
               opacity: 0,
-              duration: isMobileOrTablet ? 0.22 : 0.6,
+              duration: isMobileOrTablet ? 0.14 : 0.24,
               clearProps: 'transform,opacity',
             },
-            isMobileOrTablet ? 0.08 : 0.54
+            0.08
           );
         }
 
@@ -411,22 +398,22 @@ export function useScrollReveal(
             heroMedia,
             {
               clipPath: 'inset(0% 0% 100% 0%)',
-              duration: isMobile ? 0.8 : 1.18,
+              duration: isMobile ? 0.3 : 0.4,
               ease: 'expo.out',
               clearProps: 'clipPath',
             },
-            0.14
+            0.02
           );
           if (heroImg) {
             heroTimeline.from(
               heroImg,
               {
-                scale: 1.15,
-                duration: isMobile ? 0.95 : 1.42,
+                scale: 1.08,
+                duration: isMobile ? 0.36 : 0.48,
                 ease: 'power3.out',
                 clearProps: 'transform',
               },
-              0.14
+              0.02
             );
           }
 
@@ -448,14 +435,14 @@ export function useScrollReveal(
           heroTimeline.from(
             heroMotif,
             {
-              x: -24,
-              y: 16,
+              x: -14,
+              y: 10,
               opacity: 0,
-              duration: 0.9,
+              duration: 0.36,
               ease: 'power3.out',
               clearProps: 'transform,opacity',
             },
-            0.36
+            0.08
           );
         }
 

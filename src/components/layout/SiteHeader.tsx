@@ -51,14 +51,14 @@ export function SiteHeader({ onOpenReview, onOpenDisclosure }: SiteHeaderProps) 
     const ctx = gsap.context(() => {
       gsap.from(drawerRef.current, {
         opacity: 0,
-        duration: 0.25,
+        duration: 0.14,
         ease: 'power2.out',
       });
       gsap.from('[data-drawer-item]', {
-        y: 14,
+        y: 8,
         opacity: 0,
-        duration: 0.36,
-        stagger: 0.04,
+        duration: 0.18,
+        stagger: 0.015,
         ease: 'power3.out',
         clearProps: 'transform,opacity',
       });

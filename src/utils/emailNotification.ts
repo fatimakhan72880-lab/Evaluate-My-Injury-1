@@ -214,30 +214,44 @@ export async function sendCaseReviewNotification(
     message: formatCustomerAutoReplyMessage(payload),
   };
 
+  let adminSent = false;
+  let customerSent = false;
+  let lastError: string | undefined;
+
   try {
-    const adminPromise = emailjs.send(config.serviceId, config.templateId, adminTemplateParams, {
+    await emailjs.send(config.serviceId, config.templateId, adminTemplateParams, {
       publicKey: config.publicKey,
     });
-
-    const customerPromise = shouldSendCustomerAutoReply
-      ? emailjs.send(config.serviceId, config.autoReplyTemplateId, autoReplyParams, {
-          publicKey: config.publicKey,
-        })
-      : Promise.resolve(null);
-
-    const [adminResult, customerResult] = await Promise.allSettled([adminPromise, customerPromise]);
-    const adminOk = adminResult.status === 'fulfilled';
-    const customerOk = shouldSendCustomerAutoReply && customerResult.status === 'fulfilled';
-
-    if (!adminOk) {
-      const reason = adminResult.reason;
-      const message = reason instanceof Error ? reason.message : 'Failed to send email notification.';
-      return { sent: false, customerSent: customerOk, error: message };
-    }
-
-    return { sent: true, customerSent: customerOk };
+    adminSent = true;
   } catch (err) {
-    const message = err instanceof Error ? err.message : 'Failed to send email notification.';
-    return { sent: false, error: message };
+    lastError = err instanceof Error ? err.message : 'Failed to send email notification.';
   }
+
+  if (shouldSendCustomerAutoReply) {
+    // EmailJS enforces a ~1 req/sec limit on standard plans; wait briefly before sending the auto-reply.
+    await new Promise((resolve) => setTimeout(resolve, 1100));
+    try {
+      await emailjs.send(config.serviceId, config.autoReplyTemplateId, autoReplyParams, {
+        publicKey: config.publicKey,
+      });
+      customerSent = true;
+    } catch {
+      // Retry once after a short backoff in case of transient rate limiting
+      await new Promise((resolve) => setTimeout(resolve, 1300));
+      try {
+        await emailjs.send(config.serviceId, config.autoReplyTemplateId, autoReplyParams, {
+          publicKey: config.publicKey,
+        });
+        customerSent = true;
+      } catch {
+        customerSent = false;
+      }
+    }
+  }
+
+  if (!adminSent) {
+    return { sent: false, customerSent, error: lastError };
+  }
+
+  return { sent: true, customerSent };
 }
