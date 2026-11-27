@@ -18,8 +18,8 @@ export interface FaqItem {
 export const SITE_PHONE_DISPLAY = '+92 3412683864';
 export const SITE_PHONE_HREF = 'tel:+923412683864';
 export const SITE_WHATSAPP_HREF = 'https://wa.me/923412683864';
-export const SITE_EMAIL = 'info@evaluatemyinjury.com';
-export const SITE_EMAIL_HREF = 'mailto:info@evaluatemyinjury.com';
+export const SITE_EMAIL = 'usmandevvhub@gmail.com';
+export const SITE_EMAIL_HREF = 'mailto:usmandevvhub@gmail.com';
 
 export const SHARED_NAV = {
   brand: 'Evaluate My Injury',
@@ -54,7 +54,7 @@ export const SHARED_FOOTER = {
     { label: 'Participating attorneys', type: 'route' as const, path: '/participating-attorneys' },
     { label: 'FAQ', type: 'route' as const, path: '/faq' },
     { label: '+92 3412683864', type: 'tel' as const, href: SITE_PHONE_HREF },
-    { label: 'info@evaluatemyinjury.com', type: 'mailto' as const, href: SITE_EMAIL_HREF },
+    { label: 'usmandevvhub@gmail.com', type: 'mailto' as const, href: SITE_EMAIL_HREF },
     { label: 'Contact', type: 'route' as const, path: '/contact' },
     { label: 'Privacy policy', type: 'disclosure' as const, docId: 'privacy' as const },
     { label: 'Terms and disclaimer', type: 'disclosure' as const, docId: 'terms' as const },
@@ -801,7 +801,7 @@ export const CONTACT_PAGE_CONTENT = {
   subheading: 'The fastest way to start is the case review. If you’d rather talk first, we’re here.',
   ways: [
     { label: 'Call', value: '+92 3412683864', href: SITE_PHONE_HREF },
-    { label: 'Email', value: 'info@evaluatemyinjury.com', href: SITE_EMAIL_HREF },
+    { label: 'Email', value: 'usmandevvhub@gmail.com', href: SITE_EMAIL_HREF },
     { label: 'Hours', value: 'Monday to Friday, 8am to 7pm Central. Saturday, 9am to 2pm.' },
   ],
   documentNotice: {
