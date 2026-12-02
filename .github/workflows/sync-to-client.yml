@@ -1,0 +1,21 @@
+name: Sync Code to Client GitHub
+
+on:
+  push:
+    branches:
+      - main
+
+jobs:
+  sync:
+    runs-on: ubuntu-latest
+    steps:
+      - name: Checkout my repo
+        uses: actions/checkout@v4
+        with:
+          fetch-depth: 0
+
+      - name: Push to Client GitHub Repo
+        env:
+          CLIENT_TOKEN: ${{ secrets.CLIENT_REPO_TOKEN }}
+        run: |
+          git push --force https://CLIENT_USERNAME:${CLIENT_TOKEN}@github.com/CLIENT_USERNAME/CLIENT_REPO_NAME.git main:main
