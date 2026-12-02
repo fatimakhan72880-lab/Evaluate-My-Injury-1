@@ -3,7 +3,7 @@ import {
   HOME_CONTENT,
   SITE_EMAIL,
   SITE_PHONE_DISPLAY,
-} from './siteContent';
+} from './siteContent.ts';
 
 export interface BreadcrumbEntry {
   name: string;

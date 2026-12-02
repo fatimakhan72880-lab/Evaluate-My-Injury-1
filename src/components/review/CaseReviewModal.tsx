@@ -240,6 +240,27 @@ export function CaseReviewModal({ isOpen, initialRole, onClose }: CaseReviewModa
     toastTimerRef.current = window.setTimeout(() => setToastMsg(''), 3600);
   };
 
+  const fetchFreshSessionToken = async (): Promise<string> => {
+    try {
+      const res = await fetch('/api/security/session', {
+        method: 'GET',
+        credentials: 'same-origin',
+        cache: 'no-store',
+      });
+      if (!res.ok) return '';
+      const contentType = res.headers.get('content-type') || '';
+      if (!contentType.includes('application/json')) return '';
+      const data = (await res.json()) as { token?: string };
+      if (typeof data.token === 'string' && data.token) {
+        setSessionToken(data.token);
+        return data.token;
+      }
+    } catch {
+      // Static hosting fallback when backend session endpoint is unavailable
+    }
+    return '';
+  };
+
   useEffect(() => {
     if (!isOpen) return;
 
@@ -249,7 +270,7 @@ export function CaseReviewModal({ isOpen, initialRole, onClose }: CaseReviewModa
     setSubmitting(false);
     setCopied(false);
 
-    fetch('/api/security/session', { method: 'GET', credentials: 'same-origin' })
+    fetch('/api/security/session', { method: 'GET', credentials: 'same-origin', cache: 'no-store' })
       .then(async (res) => {
         if (!res.ok) return;
         const contentType = res.headers.get('content-type') || '';
@@ -498,30 +519,43 @@ export function CaseReviewModal({ isOpen, initialRole, onClose }: CaseReviewModa
 
     setSubmitting(true);
     try {
-      if (sessionToken) {
+      let activeToken = sessionToken || (await fetchFreshSessionToken());
+      if (activeToken) {
         try {
-          const res = await fetch('/api/inquiries', {
-            method: 'POST',
-            credentials: 'same-origin',
-            headers: {
-              'Content-Type': 'application/json',
-              Authorization: `Bearer ${sessionToken}`,
-            },
-            body: JSON.stringify({
-              role: mainDraft.role,
-              when: mainDraft.when,
-              stateArea: mainDraft.state,
-              fault: getOptionLabel(FAULT_OPTIONS, mainDraft.fault),
-              care: cleanCare,
-              medicalCare: careLabel,
-              represented: mainDraft.represented,
-              language: mainDraft.spanish ? 'Español' : 'English',
-              name: cleanName,
-              phone: cleanPhone,
-              email: cleanEmail,
-              permission: true,
-            }),
+          const inquiryBody = JSON.stringify({
+            role: mainDraft.role,
+            when: mainDraft.when,
+            stateArea: mainDraft.state,
+            fault: getOptionLabel(FAULT_OPTIONS, mainDraft.fault),
+            care: cleanCare,
+            medicalCare: careLabel,
+            represented: mainDraft.represented,
+            language: mainDraft.spanish ? 'Español' : 'English',
+            name: cleanName,
+            phone: cleanPhone,
+            email: cleanEmail,
+            permission: true,
           });
+
+          const postInquiry = (token: string) =>
+            fetch('/api/inquiries', {
+              method: 'POST',
+              credentials: 'same-origin',
+              headers: {
+                'Content-Type': 'application/json',
+                Authorization: `Bearer ${token}`,
+              },
+              body: inquiryBody,
+            });
+
+          let res = await postInquiry(activeToken);
+          if (res.status === 401) {
+            const refreshed = await fetchFreshSessionToken();
+            if (refreshed) {
+              activeToken = refreshed;
+              res = await postInquiry(refreshed);
+            }
+          }
 
           const contentType = res.headers.get('content-type') || '';
           if (contentType.includes('application/json')) {
@@ -531,13 +565,14 @@ export function CaseReviewModal({ isOpen, initialRole, onClose }: CaseReviewModa
               error?: string;
             };
             if (!res.ok) {
-              setValidationError(
-                payload.error ||
-                  `Your review wasn’t submitted. Check your connection and try again, or call ${SITE_PHONE_DISPLAY}.`
-              );
-              return;
-            }
-            if (payload.referenceId) {
+              if (res.status !== 401) {
+                setValidationError(
+                  payload.error ||
+                    `Your review wasn’t submitted. Check your connection and try again, or call ${SITE_PHONE_DISPLAY}.`
+                );
+                return;
+              }
+            } else if (payload.referenceId) {
               referenceId = payload.referenceId;
               backendSynced = true;
             }
